@@ -1,0 +1,64 @@
+# Browse generated lists and details
+
+For a read-only resource, deselect every mutation in the wizard. Both layouts still generate an Index with a searchable, paginated Sirius UI table and a **View** control for records the user can open.
+
+| Layout | What happens when you choose View |
+| --- | --- |
+| Pages | Livewire navigates to the named detail route. Laravel binds the model through its route key, including a custom slug. |
+| Dialogs | The detail dialog opens on the Index. Closing it returns you to the same table and search. |
+
+## Choose what users can see
+
+The reviewed fields supply the labels and values for both screens. Password fields, hashed casts, and the conventional password and remember-token columns are excluded. The display respects the model's hidden and visible attributes. Decimal values preserve their scale, enum options use their configured labels, and rich text appears as plain text.
+
+Search matches eligible text columns. Select a sortable column heading to change the order. The table uses the model key to break ties across pages. On a model using SoftDeletes, the default listing shows active records. Choose **Trashed** in the trash filter to inspect deleted records.
+
+## Enforce access
+
+When policy enforcement is enabled, implement the model policy's `viewAny` ability to open the Index and `view` to open individual records. Configure model global scopes for restrictions such as tenant membership. The listing queries those scopes, while the detail component also checks the individual record's policy. Granting `viewAny` makes the scoped rows' display columns visible in the list.
+
+Row controls follow the operations chosen in the wizard and the record's policy. Delete applies to active records. Restore and permanent deletion apply to trashed records. For persistence and policy customization, see [generated actions](ACTIONS.md).
+
+## Customize the generated resource
+
+Edit the generated `ResourceTable.php` to adjust columns, search or sorting for a single resource. Its sibling Blade views control the detail presentation and row actions. To change the table template for future resources, [publish the generation stubs](STUBS.md) and edit `table.stub`.
+
+## Row controls and feedback
+
+Generated pages use Sirius Cards. Hover or focus a row icon for its action label. View and Edit use navigable links when they open another page. Dialog and mutation actions use buttons. Delete and permanent deletion open a confirmation alert with Cancel available. Restore runs immediately. Successful mutations show a toast. Failures show an alert and report the exception on the server.
+
+## Translate generated screens
+
+Builder uses the reviewed resource name in headings, confirmation alerts, success messages, breadcrumbs and table summaries. For example, generating a resource named `User` gives **Delete user?** and **User deleted.** A nested resource such as `Admin\PurchaseOrder` uses **purchase order**. URLs and translation lookups use the reviewed name even if the model has a different name.
+
+The first generation creates `lang/en/sirius-crud.php`. Subsequent runs preserve the application's file. Edit this file to customize the default wording, or add a locale such as `lang/id/sirius-crud.php`. Access messages through application keys such as `sirius-crud.completed.delete`.
+
+~~~php
+<?php
+
+return [
+    'confirm' => ['delete' => 'Hapus :resource?'],
+    'completed' => ['delete' => ':Resource berhasil dihapus.'],
+];
+~~~
+
+In `lang/id.json`, supply the singular and plural resource labels, custom field labels, and enum option labels. Keep stored option values unchanged.
+
+~~~json
+{
+    "user": "pengguna",
+    "users": "pengguna",
+    "Email address": "Alamat email",
+    "Yes": "Ya",
+    "No": "Tidak",
+    "Include :column?": "Sertakan :column?"
+}
+~~~
+
+Wizard prompts and review captions also accept English source strings in the same JSON file. Keep placeholders such as `:column` when translating a prompt.
+
+For a User resource, this produces **Hapus pengguna?** and **Pengguna berhasil dihapus.** Laravel resolves messages at request time, so editing translations requires no regeneration. Sirius UI supplies its own table controls and pagination translations. Validation rules use the application's Laravel validation translations.
+
+### Upgrade an existing resource
+
+Regenerate the related pages, actions, routes and breadcrumbs together. When calling a generated route with named parameters, replace `route('users.show', ['record' => $user])` with `route('users.show', ['user' => $user])`. Passing the model positionally still works. Review published table stubs against the shipped template to pick up the resource label used when there are no visible columns.

@@ -28,6 +28,9 @@ Use the exact placeholders below, including the surrounding **%{** and **}%**. E
 | validation.stub | namespace, class and methods define the resource’s shared Laravel rules, messages and display labels. |
 | policy.stub | namespace and class identify the missing policy. methods contains the reviewed abilities with deny-by-default implementations. |
 | livewire.stub | namespace and class identify the component. members contains its PHP members. view is the quoted PHP expression for the view name. |
+| displays-fields.stub | Complete PHP source for the shared App\Traits\DisplaysFields trait, including all display formatters. No placeholders. |
+| number, json, floating, temporal, check, password, verify-password and clean stubs | Method fragments with no placeholders. The generator includes the fragments needed by the selected fields. |
+| table.stub | namespace and model identify the generated table and its Eloquent model. fields defines display columns, guard authorizes listing, query returns the scoped builder, members adds optional filters and action methods, and actions_view identifies the row controls. |
 | view.stub | content is rendered Blade markup inside the root element. |
 | pest.stub | namespace is the test file’s PHP namespace. Add `namespace %{namespace}%;` after the strict types declaration when upgrading older published Pest stubs. description is a quoted PHP string and body contains Pest assertions. |
 | breadcrumb.stub | name is the quoted route name, parameters extend the callback after the trail argument (including a leading comma when present), and body defines the trail. This is a PHP fragment. |
@@ -42,3 +45,15 @@ After upgrading Builder, compare each override with its counterpart in **vendor/
 A password named **secret** in scope **product** binds to **form.secret** and **form.secret_confirmation** with distinct IDs. Its confirmation uses the wizard label. Initialize both properties empty when editing a record. Selects render enum options as value/label records and keep string IDs, including leading zeros. A remote select receives **search-url** only when the developer supplies an endpoint.
 
 Currency exposes an unformatted decimal string. Date/time fields use the Sirius datetime picker. Sirius UI 0.1.0 accepts a limited set of input types, so email and URL use its text input with the corresponding inputmode and field validation. The renderer uses the configured Blade namespace and explicit error keys. Give each mounted form a distinct stable scope when rendering the same resource more than once.
+
+## Customize the shared display trait
+
+The first resource creates `app/Traits/DisplaysFields.php`. Every generated table and detail view uses this application trait with its own field definitions. A later resource can display booleans, decimals or rich text even if the first resource contains only text fields. Rich text still requires HTML Purifier in production.
+
+When the trait already exists, the wizard skips it and shows maintenance instructions in the review. To refresh only the published display stub, run:
+
+~~~shell
+php artisan vendor:publish --tag=sirius-builder-display-stub --force
+~~~
+
+Compare `stubs/sirius-builder/displays-fields.stub` with your application trait, copy the entire stub into `app/Traits/DisplaysFields.php`, then reapply your local changes. The publish destination follows `sirius-builder.paths.stubs`. The command replaces the published display stub; it leaves the application trait and other published stubs intact.

@@ -10,7 +10,8 @@ Until Builder has a published release, clone it beside an existing Laravel appli
 
 ```shell
 composer config repositories.sirius-builder path ../sirius-laravel-builder
-composer require sirius/laravel-builder:@dev
+composer require sirius/ui
+composer require --dev sirius/laravel-builder:@dev
 php artisan make:crud --check
 php artisan vendor:publish --tag=sirius-builder-config
 ```
@@ -134,3 +135,10 @@ The package GitHub Actions `database-matrix` job provisions MySQL 8.4, PostgreSQ
 ## Phase 4 field services
 
 Field inference and validation are available as library services; see [field configuration](FIELD_CONFIGURATION.md) for APIs, supported mappings, canonical values, and customization requirements. The interactive wizard uses these services. Full database-matrix runs cover validation queries on the selected engine. External test connections now enable `prefix_indexes` as well as per-test table prefixes so foreign-key names cannot collide with other tests or existing objects.
+
+
+## Production installation
+
+Install Sirius UI in the application's Composer require section. Install Builder with `--dev` and commit the generated files. When selecting rich text, run `composer require ezyang/htmlpurifier`. Active breadcrumb generation requires `composer require diglactic/laravel-breadcrumbs`. The review checks the production package list in the lock file and shows the required Composer commands before writing files. In the absence of a lock file it checks the application's require section.
+
+Run `composer install --no-dev` when deploying. The generated resource owns its display formatting, validation and actions. Builder's development command and service provider can be absent. Package contributors can run `composer test:deployment` to exercise generation and production boot in an isolated temporary application.

@@ -14,7 +14,7 @@ use Sirius\LaravelBuilder\Inference\FieldPlanner;
 final class StubForm extends Component
 {
     /** @var array<string,string|bool|null> */
-    public array $form = ['title' => '', 'price' => null, 'email' => '', 'url' => '', 'password' => '', 'password_confirmation' => '', 'phone' => null, 'number' => null, 'switch' => false, 'textarea' => '', 'richtext' => '', 'select' => null, 'date' => null, 'datetime' => null, 'time' => null];
+    public array $form = ['title' => '', 'price' => null, 'email' => '', 'url' => '', 'password' => '', 'password_confirmation' => '', 'phone' => null, 'number' => null, 'switch' => false, 'radio' => null, 'checkbox' => false, 'textarea' => '', 'richtext' => '', 'select' => null, 'date' => null, 'datetime' => null, 'time' => null];
 
     public ?string $submitted = null;
 
@@ -38,18 +38,27 @@ final class StubForm extends Component
         $renderer = new FieldRenderer;
         $planner = new FieldPlanner;
         $additional = '';
+
         foreach (FieldType::cases() as $type) {
             if (in_array($type, [FieldType::Text, FieldType::Currency], true)) {
                 continue;
             }
+
             $storage = match ($type) {
-                FieldType::Boolean                                  => 'boolean', FieldType::Number => 'integer',
-                FieldType::Textarea,FieldType::Richtext             => 'text', FieldType::Select => 'enum',
-                FieldType::Date,FieldType::Time,FieldType::Datetime => $type->value, default => 'string',
+                FieldType::Boolean                                    => 'boolean',
+                FieldType::Number                                     => 'integer',
+                FieldType::Textarea, FieldType::Richtext              => 'text',
+                FieldType::Select                                     => 'enum',
+                FieldType::Date, FieldType::Time, FieldType::Datetime => $type->value,
+                default                                               => 'string',
             };
-            $name = $type === FieldType::Boolean ? 'switch' : $type->value;
-            $column = new ColumnDefinition($name, $storage, $storage, true, null, null, null, null, false, false, false, null, null);
-            $additional .= $renderer->render($planner->plan($table, $column, $type), 'product');
+
+            $controls = $type === FieldType::Boolean ? ['checkbox', 'radio', 'switch'] : [null];
+            foreach ($controls as $control) {
+                $name = $control ?? $type->value;
+                $column = new ColumnDefinition($name, $storage, $storage, true, null, null, null, null, false, false, false, null, null);
+                $additional .= $renderer->render($planner->plan($table, $column, $type, control: $control), 'product');
+            }
         }
 
         return '<form novalidate wire:submit="save">' . $renderer->render($planner->plan($table, $title, FieldType::Text), 'product')

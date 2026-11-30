@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "52ed188e1a94bfa7501ee58b6a9930c1",
+    "content-hash": "3748542cbe719cd5bcc8eee6aacf2b9f",
     "packages": [
         {
             "name": "blade-ui-kit/blade-heroicons",
@@ -730,67 +730,6 @@
                 }
             ],
             "time": "2025-03-06T22:45:56+00:00"
-        },
-        {
-            "name": "ezyang/htmlpurifier",
-            "version": "v4.19.1",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/ezyang/htmlpurifier.git",
-                "reference": "5e0539132d934f936fbae2c88b55d58f9438623f"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/ezyang/htmlpurifier/zipball/5e0539132d934f936fbae2c88b55d58f9438623f",
-                "reference": "5e0539132d934f936fbae2c88b55d58f9438623f",
-                "shasum": ""
-            },
-            "require": {
-                "php": "~5.6.0 || ~7.0.0 || ~7.1.0 || ~7.2.0 || ~7.3.0 || ~7.4.0 || ~8.0.0 || ~8.1.0 || ~8.2.0 || ~8.3.0 || ~8.4.0 || ~8.5.0"
-            },
-            "require-dev": {
-                "cerdic/css-tidy": "^1.7 || ^2.0",
-                "simpletest/simpletest": "dev-master"
-            },
-            "suggest": {
-                "cerdic/css-tidy": "If you want to use the filter 'Filter.ExtractStyleBlocks'.",
-                "ext-bcmath": "Used for unit conversion and imagecrash protection",
-                "ext-iconv": "Converts text to and from non-UTF-8 encodings",
-                "ext-tidy": "Used for pretty-printing HTML"
-            },
-            "type": "library",
-            "autoload": {
-                "files": [
-                    "library/HTMLPurifier.composer.php"
-                ],
-                "psr-0": {
-                    "HTMLPurifier": "library/"
-                },
-                "exclude-from-classmap": [
-                    "/library/HTMLPurifier/Language/"
-                ]
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "LGPL-2.1-or-later"
-            ],
-            "authors": [
-                {
-                    "name": "Edward Z. Yang",
-                    "email": "admin@htmlpurifier.org",
-                    "homepage": "http://ezyang.com"
-                }
-            ],
-            "description": "Standards compliant HTML filter written in PHP",
-            "homepage": "http://htmlpurifier.org/",
-            "keywords": [
-                "html"
-            ],
-            "support": {
-                "issues": "https://github.com/ezyang/htmlpurifier/issues",
-                "source": "https://github.com/ezyang/htmlpurifier/tree/v4.19.1"
-            },
-            "time": "2026-09-15T15:42:51+00:00"
         },
         {
             "name": "facade/ignition-contracts",
@@ -3793,126 +3732,6 @@
                 "source": "https://github.com/ramsey/uuid/tree/4.10.0"
             },
             "time": "2026-11-14T23:23:20+00:00"
-        },
-        {
-            "name": "sirius/laravel-builder",
-            "version": "dev-master",
-            "dist": {
-                "type": "path",
-                "url": "../sirius-laravel-builder",
-                "reference": "3126704170aa23c6ab5cacd0c8340d5838688159"
-            },
-            "require": {
-                "ezyang/htmlpurifier": "^4.18",
-                "illuminate/support": "^12.61.1 || ^13.12.0",
-                "laravel/prompts": "^0.3",
-                "nunomaduro/termwind": "^2.0",
-                "php": "^8.3",
-                "sirius/ui": "0.1.0"
-            },
-            "require-dev": {
-                "diglactic/laravel-breadcrumbs": "^10.1",
-                "larastan/larastan": "^3.0",
-                "laravel/pint": "^1.24",
-                "livewire/livewire": "^4.0",
-                "nikic/php-parser": "^5.0",
-                "orchestra/testbench": "^10.11 || ^11.0",
-                "peckphp/peck": "^0.3.0",
-                "pestphp/pest": "^3.8",
-                "phpstan/phpstan": "^2.0",
-                "rector/rector": "^2.8"
-            },
-            "type": "library",
-            "extra": {
-                "laravel": {
-                    "providers": [
-                        "Sirius\\LaravelBuilder\\SiriusLaravelBuilderServiceProvider"
-                    ]
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "Sirius\\LaravelBuilder\\": "src/"
-                }
-            },
-            "autoload-dev": {
-                "psr-4": {
-                    "Tests\\": "tests/",
-                    "App\\": "tests/Fixtures/Application/app/"
-                }
-            },
-            "scripts": {
-                "lint": [
-                    "pint --parallel"
-                ],
-                "lint:check": [
-                    "pint --parallel --test"
-                ],
-                "ci:check": [
-                    "Composer\\Config::disableProcessTimeout",
-                    "@test"
-                ],
-                "types:check": [
-                    "phpstan analyse --memory-limit=2G"
-                ],
-                "typos:check": [
-                    "peck"
-                ],
-                "typos": [
-                    "peck --ignore-all"
-                ],
-                "refactor:check": [
-                    "rector --dry-run"
-                ],
-                "refactor": [
-                    "rector"
-                ],
-                "test": [
-                    "@php test.php"
-                ],
-                "check": [
-                    "@test"
-                ],
-                "post-autoload-dump": [
-                    "@composer run prepare"
-                ],
-                "prepare": [
-                    "@php vendor/bin/testbench package:discover --ansi"
-                ],
-                "test:database": [
-                    "@php vendor/bin/pest --configuration=phpunit.database.xml --compact"
-                ]
-            },
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Sirius: Code",
-                    "role": "Author"
-                },
-                {
-                    "name": "Fathul Husnan",
-                    "role": "Contributor"
-                }
-            ],
-            "description": "Action-based Livewire CRUD scaffolding for Laravel using Sirius UI.",
-            "homepage": "https://github.com/sirius-program/sirius-laravel-builder",
-            "keywords": [
-                "blade",
-                "components",
-                "laravel",
-                "livewire",
-                "tailwindcss"
-            ],
-            "support": {
-                "docs": "https://github.com/sirius-program/sirius-laravel-builder-docs#readme",
-                "issues": "https://github.com/sirius-program/sirius-laravel-builder/issues",
-                "source": "https://github.com/sirius-program/sirius-laravel-builder"
-            },
-            "transport-options": {
-                "relative": true
-            }
         },
         {
             "name": "sirius/ui",
@@ -8339,6 +8158,67 @@
             "time": "2026-11-11T10:04:49+00:00"
         },
         {
+            "name": "ezyang/htmlpurifier",
+            "version": "v4.19.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/ezyang/htmlpurifier.git",
+                "reference": "5e0539132d934f936fbae2c88b55d58f9438623f"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/ezyang/htmlpurifier/zipball/5e0539132d934f936fbae2c88b55d58f9438623f",
+                "reference": "5e0539132d934f936fbae2c88b55d58f9438623f",
+                "shasum": ""
+            },
+            "require": {
+                "php": "~5.6.0 || ~7.0.0 || ~7.1.0 || ~7.2.0 || ~7.3.0 || ~7.4.0 || ~8.0.0 || ~8.1.0 || ~8.2.0 || ~8.3.0 || ~8.4.0 || ~8.5.0"
+            },
+            "require-dev": {
+                "cerdic/css-tidy": "^1.7 || ^2.0",
+                "simpletest/simpletest": "dev-master"
+            },
+            "suggest": {
+                "cerdic/css-tidy": "If you want to use the filter 'Filter.ExtractStyleBlocks'.",
+                "ext-bcmath": "Used for unit conversion and imagecrash protection",
+                "ext-iconv": "Converts text to and from non-UTF-8 encodings",
+                "ext-tidy": "Used for pretty-printing HTML"
+            },
+            "type": "library",
+            "autoload": {
+                "files": [
+                    "library/HTMLPurifier.composer.php"
+                ],
+                "psr-0": {
+                    "HTMLPurifier": "library/"
+                },
+                "exclude-from-classmap": [
+                    "/library/HTMLPurifier/Language/"
+                ]
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "LGPL-2.1-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "Edward Z. Yang",
+                    "email": "admin@htmlpurifier.org",
+                    "homepage": "http://ezyang.com"
+                }
+            ],
+            "description": "Standards compliant HTML filter written in PHP",
+            "homepage": "http://htmlpurifier.org/",
+            "keywords": [
+                "html"
+            ],
+            "support": {
+                "issues": "https://github.com/ezyang/htmlpurifier/issues",
+                "source": "https://github.com/ezyang/htmlpurifier/tree/v4.19.1"
+            },
+            "time": "2026-09-15T15:42:51+00:00"
+        },
+        {
             "name": "fakerphp/faker",
             "version": "v1.24.1",
             "source": {
@@ -12335,6 +12215,126 @@
                 }
             ],
             "time": "2026-11-09T06:31:27+00:00"
+        },
+        {
+            "name": "sirius/laravel-builder",
+            "version": "dev-master",
+            "dist": {
+                "type": "path",
+                "url": "../sirius-laravel-builder",
+                "reference": "21d392dc9ad3d2110afd32e5b4cf73a3e8a61abf"
+            },
+            "require": {
+                "ezyang/htmlpurifier": "^4.18",
+                "illuminate/support": "^12.61.1 || ^13.12.0",
+                "laravel/prompts": "^0.3",
+                "nunomaduro/termwind": "^2.0",
+                "php": "^8.3",
+                "sirius/ui": "0.1.0"
+            },
+            "require-dev": {
+                "diglactic/laravel-breadcrumbs": "^10.1",
+                "larastan/larastan": "^3.0",
+                "laravel/pint": "^1.24",
+                "livewire/livewire": "^4.0",
+                "nikic/php-parser": "^5.0",
+                "orchestra/testbench": "^10.11 || ^11.0",
+                "peckphp/peck": "^0.3.0",
+                "pestphp/pest": "^3.8",
+                "phpstan/phpstan": "^2.0",
+                "rector/rector": "^2.8"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Sirius\\LaravelBuilder\\SiriusLaravelBuilderServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Sirius\\LaravelBuilder\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Tests\\": "tests/",
+                    "App\\": "tests/Fixtures/Application/app/"
+                }
+            },
+            "scripts": {
+                "lint": [
+                    "pint --parallel"
+                ],
+                "lint:check": [
+                    "pint --parallel --test"
+                ],
+                "ci:check": [
+                    "Composer\\Config::disableProcessTimeout",
+                    "@test"
+                ],
+                "types:check": [
+                    "phpstan analyse --memory-limit=2G"
+                ],
+                "typos:check": [
+                    "peck"
+                ],
+                "typos": [
+                    "peck --ignore-all"
+                ],
+                "refactor:check": [
+                    "rector --dry-run"
+                ],
+                "refactor": [
+                    "rector"
+                ],
+                "test": [
+                    "@php test.php"
+                ],
+                "check": [
+                    "@test"
+                ],
+                "post-autoload-dump": [
+                    "@composer run prepare"
+                ],
+                "prepare": [
+                    "@php vendor/bin/testbench package:discover --ansi"
+                ],
+                "test:database": [
+                    "@php vendor/bin/pest --configuration=phpunit.database.xml --compact"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Sirius: Code",
+                    "role": "Author"
+                },
+                {
+                    "name": "Fathul Husnan",
+                    "role": "Contributor"
+                }
+            ],
+            "description": "Action-based Livewire CRUD scaffolding for Laravel using Sirius UI.",
+            "homepage": "https://github.com/sirius-program/sirius-laravel-builder",
+            "keywords": [
+                "blade",
+                "components",
+                "laravel",
+                "livewire",
+                "tailwindcss"
+            ],
+            "support": {
+                "docs": "https://github.com/sirius-program/sirius-laravel-builder-docs#readme",
+                "issues": "https://github.com/sirius-program/sirius-laravel-builder/issues",
+                "source": "https://github.com/sirius-program/sirius-laravel-builder"
+            },
+            "transport-options": {
+                "relative": true
+            }
         },
         {
             "name": "staabm/side-effects-detector",

@@ -1,5 +1,13 @@
 # Sirius Builder for Laravel — Phased Implementation Plan
 
+## Development-only generator and production acceptance
+
+- Install Builder with `composer require --dev sirius/laravel-builder`. Require Sirius UI in production, HTML Purifier for rich text, and Diglactic for active breadcrumb routes. Check production dependencies before writing and show the relevant Composer commands.
+- Generate one application-owned display trait with all display formatters and pass each resource’s fields explicitly. Generate only the write-side validation/conversion methods needed by reviewed fields. Generated PHP, Blade, and routes must run without Builder classes, configuration, or translation namespaces.
+- Add `lang/en/sirius-crud.php` on first generation. Share it across resources and preserve application edits.
+- Verify fresh generation followed by `composer install --no-dev` and a fresh PHP process. Cover listing, details, translations, validation, rich-text sanitization, and mutations. Apply this boundary to all remaining phases. Existing generated resources are outside the release scope.
+
+
 Status: Phases 0–7 implemented. Phases 8–14 have not started. See Phase 5 execution evidence for the legacy docs browser failures.
 
 Decision date: November 20, 2026.
@@ -402,19 +410,29 @@ Acceptance: selected actions persist correct values on the intended connection; 
 
 ### Phase 9 — Mandatory Index and Read output
 
-- [ ] Generate Index and detail behavior for every resource, even when all write operations are deselected.
-- [ ] Generate a concrete `Sirius\Ui\Livewire\Table` subclass with the installed release's supported query/column APIs.
-- [ ] Implement pagination, searchable/sortable column allowlists, deterministic ordering, and a stable key tie-breaker.
-- [ ] Exclude passwords/sensitive hidden attributes from automatic display; format enums, dates, booleans, and decimals appropriately.
-- [ ] Add SoftDeletes trash filtering and policy-aware row actions.
-- [ ] Generate a separate detail page in page mode and a detail dialog in dialog mode.
-- [ ] Test listing, sorting/searching, pagination, scoped access, custom route keys, empty data, unauthorized detail access, and hidden fields.
-- [ ] Browser-test table interaction and detail presentation in both layouts.
-- [ ] Add/update listing/detail documentation and READMEs; run both projects' `composer test` and relevant browser tests.
+- [x] Generate Index and detail behavior for every resource, even when all write operations are deselected.
+- [x] Generate a concrete `Sirius\Ui\Livewire\Table` subclass with the installed release's supported query/column APIs.
+- [x] Implement pagination, searchable/sortable column allowlists, deterministic ordering, and a stable key tie-breaker.
+- [x] Exclude passwords/sensitive hidden attributes from automatic display; format enums, dates, booleans, and decimals appropriately.
+- [x] Add SoftDeletes trash filtering and policy-aware row actions.
+- [x] Generate a separate detail page in page mode and a detail dialog in dialog mode.
+- [x] Test listing, sorting/searching, pagination, scoped access, custom route keys, empty data, unauthorized detail access, and hidden fields.
+- [x] Browser-test table interaction and detail presentation in both layouts.
+- [x] Add/update listing/detail documentation and READMEs; run both projects' `composer test` and relevant browser tests.
 
 Acceptance: Index and Read work in both layouts with no selected mutations and do not expose unauthorized or sensitive data.
 
+#### Generated Sirius UI component contract
+
+- Resolve generated CRUD copy through Laravel translations at request time. Use the reviewed resource label in messages and listing summaries, and the resource parameter in generated route bindings. Preserve native validation and Sirius UI translations. Apply the same contract to future forms and dialogs.
+- Prefer the installed Sirius UI component for every supported interaction and respect its configured Blade namespace. Use Input for single-line strings, Textarea for plain text, Richtext for formatted text, Currency for money, Phone for phone numbers, and Datetime Picker for date, time, datetime and timestamp.
+- Offer Checkbox (default), Switch and Yes/No Radio for booleans. Offer Select (default) or Radio for enums. Endpoint-backed choices use Select. Presentation must preserve canonical values, Livewire validation, field labels and error keys.
+- Use Sirius Card for panels, Dialog for modal forms and details, and the Sirius Livewire Table for lists. Row actions use accessible icon-only buttons or navigable links with a Sirius Tooltip. Use Sirius Button for commands and Sirius Link with Livewire navigation for internal page transitions.
+- Confirm Delete and Permanent Delete with a Sirius Alert. Use an Alert for operation failures and warnings requiring attention, field-level errors for invalid input, and a Sirius Toast only after successful persistence. Keep authorization and transactions in the generated actions.
+
 ### Phase 10 — Create/Update pages and Index dialogs
+
+- [ ] Use Sirius Cards, Buttons and Links on Create/Edit pages and Sirius Dialog for modal forms. Preserve inline Livewire validation, present operation failures with Alert and deliver a success Toast after commit, including after navigation. Browser-test both layouts.
 
 - [ ] Call the generated Livewire validation hooks before submitting each form and display field-level messages in both layouts. Default built-in rule messages to Laravel’s active validation translations and keep resource-specific overrides optional.
 
@@ -717,3 +735,33 @@ Planning-only verification belongs in a separate note below; it does not complet
 - Generated actions use ordinary Eloquent mutations and explicit reviewed attributes. Schema inspection stays in the wizard. Livewire and direct action callers share one generated resource validation class. Regenerate an existing resource to adopt its validation file and updated components together.
 - Generated-component tests checked blur bindings, full-form validation, custom field messages, confirmation edits and scoped Update uniqueness. Direct calls verified guarded fields, ignored extra input and rollback with an original database exception attached. Previous action behavior tests remain in the gate.
 - On native Windows, each selected database (SQLite, MySQL, MariaDB and PostgreSQL) passed the full package Composer gate with 248 passing tests and 858 assertions. One rich-terminal test skips on Windows. Additional schema suites passed with 1/19, 3/24, 3/24 and 3/27 tests/assertions respectively. The docs Composer gate passed with 29 tests and 36 assertions. The docs asset build and Chromium Sirius field fixture passed (1 test, 19 assertions).
+
+### Phase 9 — Generated Index and Read (November 29, 2026)
+
+- Generated both layouts with every mutation deselected. Testbench exercised empty and populated lists, search, sorting, pagination, scoped access, slug route binding, soft-deleted records, denied reads and sensitive field exclusion.
+- The full package Composer gate passed on SQLite, MySQL, MariaDB and PostgreSQL. The native Windows rich-terminal test was skipped. Selected-engine schema suites also passed on all four connections.
+- The docs Composer gate and production asset build passed. Two Chromium scenarios (14 assertions) searched the generated table and opened the selected record on a separate page or in the Index dialog. The dialog scenario also verified closing it.
+
+### Phase 9 revision — Sirius UI controls and CRUD feedback (November 29, 2026)
+
+- The wizard records boolean and enum presentation choices independently of validation. Generated cards and tables use accessible icon links and buttons with tooltips.
+- Browser tests exercised a navigable detail link, a detail dialog, checkbox and radio inputs, cancellation, a committed deletion with a success toast, and a model veto with a failure alert. The docs asset build passed and three affected Chromium tests passed with 45 assertions.
+- The package Composer gate passed on SQLite, MySQL, MariaDB and PostgreSQL (262 passing tests per engine, one Windows terminal skip, plus the selected-engine schema suite). The docs Composer gate passed with 29 tests and 36 assertions.
+
+### Phase 9 revision — Resource names and translations
+
+- Added publishable CRUD messages and application JSON label translations. Generated-code tests switched locale after generation and loaded overrides from published language paths. Covered custom route parameters, model binding, and separate resource and model names.
+- The full Composer gate passed on SQLite, MySQL, MariaDB and PostgreSQL (262 tests and 987 assertions on each, plus the selected-engine schema suite). One native Windows terminal test was skipped. The docs Composer gate passed with 29 tests and 36 assertions. The production asset build and three Chromium scenarios passed (45 browser assertions).
+
+### Phase 9 revision — Production without Builder (November 30, 2026)
+
+- The fixture generated a Product resource through the wizard, ran Composer's production install, and started a fresh Laravel process. It verified Builder and its command were absent, rendered the Index and detail routes, rejected invalid input, sanitized rich text, resolved the application translation, and executed Create, Update, Delete, Restore and Permanent Delete.
+- The full package gate passed on SQLite, MySQL, MariaDB and PostgreSQL on native Windows, including each engine's schema tests. Each main suite passed 262 tests; one interactive terminal test was skipped. Feature tests also exercised missing production dependencies and preservation of edited application translations.
+- The docs Composer gate passed with 29 tests and 36 assertions. The production asset build passed, and all 14 Chromium scenarios passed with 127 assertions using the current documentation routes and installation commands.
+
+### Shared application display trait
+
+- [x] Generate `app/Traits/DisplaysFields.php` on first use from the complete, directly copyable `displays-fields.stub`. Use the same trait across tables and both detail layouts.
+- [x] Skip an existing application trait and show the single-stub publish command, configured stub path, and manual copy instructions in the review warnings.
+- [x] Publish the display stub independently with `sirius-builder-display-stub` and as part of `sirius-builder-stubs`. Keep write-side conversion stubs separate.
+- Verification: the package suite passed 263 tests (one Windows terminal skip), and the docs suite passed 29. The deployment fixture generated a text-only resource followed by a rich-text resource and ran CRUD after removing Builder. Chromium reached the detail view in both layouts; the dialog scenario subsequently failed its separate assertion that a vetoed Delete displays an error.
