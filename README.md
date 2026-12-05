@@ -2,6 +2,7 @@
 
 - [Install Builder for development and deploy generated CRUD](SETUP.md#production-installation)
 - [Translate generated screens and resource names](LISTING.md#translate-generated-screens)
+- [Use Create and Edit pages or Index dialogs](ACTIONS.md#create-and-edit-forms)
 - [Browse generated lists, icon actions and CRUD notifications](LISTING.md)
 - [Call generated actions and customize Livewire validation, messages and policies](ACTIONS.md)
 - [Generate files, resolve conflicts, and recover](GENERATION.md)

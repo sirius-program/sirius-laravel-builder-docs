@@ -8,7 +8,7 @@
 - Verify fresh generation followed by `composer install --no-dev` and a fresh PHP process. Cover listing, details, translations, validation, rich-text sanitization, and mutations. Apply this boundary to all remaining phases. Existing generated resources are outside the release scope.
 
 
-Status: Phases 0–7 implemented. Phases 8–14 have not started. See Phase 5 execution evidence for the legacy docs browser failures.
+Status: Phases 0–10 implemented. Phase 11 is planned next for generated table filters and bulk mutations. Phase 12 follows with saved configurations and noninteractive generation.
 
 Decision date: November 20, 2026.
 
@@ -59,7 +59,7 @@ These bounds come from the inspected Sirius UI manifest. Recheck the installed r
 - JSON configuration export/import, dry runs, and noninteractive generation are included.
 - Existing models, factories, policies, and unrelated route code are preserved.
 
-Relationship editors, many-to-many synchronization, nested forms, uploads, richtext image uploads, bulk operations, plain Blade alternatives, and composite-primary-key support are deferred. Single-value selects and scalar foreign-key columns are included. Detect unsupported composite keys before writing files.
+Phase 11 includes bulk Delete, Restore and Force Delete. Other bulk operations, relationship editors, many-to-many synchronization, nested forms, uploads, richtext image uploads, plain Blade alternatives, and composite-primary-key support are deferred. Single-value selects and scalar foreign-key columns are included. Detect unsupported composite keys before writing files.
 
 ## 2. Working rules and phase completion gate
 
@@ -430,25 +430,54 @@ Acceptance: Index and Read work in both layouts with no selected mutations and d
 - Use Sirius Card for panels, Dialog for modal forms and details, and the Sirius Livewire Table for lists. Row actions use accessible icon-only buttons or navigable links with a Sirius Tooltip. Use Sirius Button for commands and Sirius Link with Livewire navigation for internal page transitions.
 - Confirm Delete and Permanent Delete with a Sirius Alert. Use an Alert for operation failures and warnings requiring attention, field-level errors for invalid input, and a Sirius Toast only after successful persistence. Keep authorization and transactions in the generated actions.
 
+- [x] Center the 50px No. and 160px Actions columns, right-align number and currency values with standard Sirius sortable headers, and display boolean cells with Sirius Badge. Translate Yes (success) and No (danger). Leave null empty.
+
 ### Phase 10 — Create/Update pages and Index dialogs
 
-- [ ] Use Sirius Cards, Buttons and Links on Create/Edit pages and Sirius Dialog for modal forms. Preserve inline Livewire validation, present operation failures with Alert and deliver a success Toast after commit, including after navigation. Browser-test both layouts.
+- [x] Use Sirius Cards, Buttons and Links on Create/Edit pages and Sirius Dialog for modal forms. Preserve inline Livewire validation, present operation failures with Alert and deliver a success Toast after commit, including after navigation. Browser-test both layouts.
 
-- [ ] Call the generated Livewire validation hooks before submitting each form and display field-level messages in both layouts. Default built-in rule messages to Laravel’s active validation translations and keep resource-specific overrides optional.
+- [x] Call the generated Livewire validation hooks before submitting each form and display field-level messages in both layouts. Default built-in rule messages to Laravel’s active validation translations and keep resource-specific overrides optional.
 
-- [ ] Generate separate Create/Edit components and views in page mode for selected operations.
-- [ ] Generate Create/Edit dialogs hosted by Index in dialog mode, reusing agreed form definitions and actions.
-- [ ] Connect native `wire:submit` forms, field errors, loading states, success feedback, and navigation/table refresh.
-- [ ] Implement confirmation dialogs for Delete, Restore, and Permanent Delete in both layouts.
-- [ ] Preserve entered data after validation errors and reset fields/errors/selected IDs when dialogs close or switch records.
-- [ ] Verify remote-select initial labels, enum selections, richtext, phone, currency, and datetime behavior after Livewire updates.
-- [ ] Test permissions on every direct method invocation as well as visible controls.
-- [ ] Browser-test keyboard/focus behavior, submission, cancellation, retry after validation errors, and repeated open/close cycles.
-- [ ] Add/update layout and interaction documentation and READMEs; run both projects' `composer test`, relevant browser tests, and asset builds if changed.
+- [x] Generate separate Create/Edit components and views in page mode for selected operations.
+- [x] Generate Create/Edit dialogs hosted by Index in dialog mode, reusing agreed form definitions and actions.
+- [x] Connect native `wire:submit` forms, field errors, loading states, success feedback, and navigation/table refresh.
+- [x] Implement confirmation dialogs for Delete, Restore, and Permanent Delete in both layouts.
+- [x] Preserve entered data after validation errors and reset fields/errors/selected IDs when dialogs close or switch records.
+- [x] Verify remote-select initial labels, enum selections, richtext, phone, currency, and datetime behavior after Livewire updates.
+- [x] Test permissions on every direct method invocation as well as visible controls.
+- [x] Browser-test keyboard/focus behavior, submission, cancellation, retry after validation errors, and repeated open/close cycles.
+- [x] Add/update layout and interaction documentation and READMEs; run both projects' `composer test`, relevant browser tests, and asset builds if changed.
 
 Acceptance: both layouts support all selected operations without stale state, duplicated submissions, or policy bypasses.
 
-### Phase 11 — Saved configurations and noninteractive generation
+### Phase 11 — Generated table filters and bulk actions
+
+#### Filters in both Index layouts
+
+- [ ] Generate filters from reviewed fields displayed in the table, including read-only fields. Exclude password fields, hashed attributes and fields excluded by model visibility. Use the configured Sirius UI namespace and translatable labels.
+- [ ] For date, time, datetime and timestamp columns, generate independent, inclusive Start and End controls. Use the corresponding Sirius picker and the application's time zone. Validate canonical values and reversed bounds. A time range must fit within the same day.
+- [ ] Generate a Select for booleans with All (default), Yes and No. An empty selection imposes no condition. Preserve false as a real filter value.
+- [ ] Use Select for enums and endpoint-backed choices, matching the stored value or ID exactly. Use a supported filter control matching the Create/Edit control where possible. Fall back to text input for unsupported controls. Compare numbers and currency by numeric equality and ordinary text, email and phone by partial match. Combine active filters and the existing search with AND.
+- [ ] For every SoftDeletes model, generate one dedicated **Is Trashed?** Select, even when the deletion timestamp was omitted or restore operations were deselected. This extends the existing trash filter. **All** includes active and trashed rows using `withTrashed()`. **Yes** shows only trashed rows using `onlyTrashed()`. **No** (default and reset) shows only active rows using `withoutTrashed()`. Apply the choice to the base query before pagination, including when All has an empty filter value. Preserve tenant and other global scopes. Omit this filter on ordinary models.
+
+- [ ] In both Index layouts, use the Sirius UI danger text color for the row number and data cells of each SoftDeletes model whose `trashed()` method returns true. Evaluate each row independently of the **Is Trashed?** filter. Keep the original text and tone of badges (including success and danger) and the original action icon colors. Active rows use the normal table text color, including immediately after a successful restore and table refresh.
+
+#### Bulk Delete, Restore and Force Delete
+
+- [ ] Generate only the bulk operations selected in the wizard. Use the Sirius Table selection controls. Select only explicitly checked IDs, with the header checkbox toggling the current page. Retain selection across pages and sorting, and clear it when search or filters change.
+- [ ] Delete applies to active rows. Restore and Force Delete apply only to trashed rows on SoftDeletes models. In the All view, determine eligibility from the entire selection, including other pages. Offer Delete for an all-active selection and the enabled trash operations for an all-trashed selection. For mixed selections, explain that a single deletion state is required and let the user narrow the selection. Never silently act on a subset.
+- [ ] Use a Sirius confirmation alert with the operation and selected count. Cancellation preserves the selection and performs no mutation. On submit, re-query unique IDs within the applicable model scope and deletion state, lock rows in a deterministic order, and authorize every row. Use the model connection and a single transaction for the batch. Preserve Eloquent events and the generated actions' persistence rules.
+- [ ] Roll back the entire batch for missing, unauthorized, stale or ineligible rows, model-event vetoes and database failures. Preserve selection and show a translated failure alert without disclosing inaccessible rows. After a successful commit, clear selection, refresh the table once, and show one translated success toast with the affected count.
+
+#### Acceptance and verification
+
+- [ ] Browser-test row text colors in light and dark themes. In **All**, verify that a trashed row has red text alongside an active row with normal text. In **Yes**, verify that all displayed rows have red text. Restore a row in **All** and verify its text returns to normal after refresh.
+
+- [ ] Test filter mappings, optional and reversed bounds, all three boolean and deletion states, combined search/filter queries, pagination and row numbering. Verify visibility and tenant boundaries on SQLite, MySQL, MariaDB and PostgreSQL.
+- [ ] Test bulk actions against real scoped rows, including forged IDs, cross-page selections, mixed states, stale data and a veto on a later row that rolls back an earlier write. Browser-test both layouts, cancellation, failures, successful feedback and a single table refresh.
+- [ ] Verify generated resources work after a production install without Builder. Update English usage docs, READMEs and the evidence log. Run the Composer gates in each changed project, the relevant browser suite, asset build and deployment fixture.
+
+### Phase 12 — Saved configurations and noninteractive generation
 
 - [ ] Define a versioned JSON schema for the complete agreed resource definition.
 - [ ] Implement configuration export/import with documented command options, alongside `--dry-run` and `--no-interaction`.
@@ -462,7 +491,7 @@ Acceptance: both layouts support all selected operations without stale state, du
 
 Acceptance: a saved configuration reproduces reviewed output without prompts, and missing required decisions fail with actionable errors.
 
-### Phase 12 — Generated Pest suites and complete acceptance fixtures
+### Phase 13 — Generated Pest suites and complete acceptance fixtures
 
 - [ ] Generate host-app Pest feature tests for mandatory reads and each selected mutation.
 - [ ] Cover validation, authentication, policy denial, trusted record resolution, password handling, and SoftDeletes where applicable.
@@ -477,7 +506,7 @@ Acceptance: a saved configuration reproduces reviewed output without prompts, an
 
 Acceptance: generated suites execute successfully for supported reference fixtures, and unsupported application-specific fixture needs are clearly reported.
 
-### Phase 13 — Documentation and working demonstrations
+### Phase 14 — Documentation and working demonstrations
 
 Documentation already grows in every phase. Phase 1 delivers the public homepage, Sirius theme, and authentication removal; this phase completes navigation, examples, and end-to-end demonstrations without reintroducing authentication.
 
@@ -495,7 +524,7 @@ Documentation already grows in every phase. Phase 1 delivers the public homepage
 
 Acceptance: a developer can install the package, generate either layout, customize stubs, and understand required policy/fixture changes using the docs alone.
 
-### Phase 14 — Compatibility verification and release readiness
+### Phase 15 — Compatibility verification and release readiness
 
 - [ ] Resolve and run supported PHP/Laravel/Livewire combinations, including minimum and current compatible dependencies.
 - [ ] Verify inspection and CRUD behavior against real MySQL, MariaDB, PostgreSQL, and SQLite services.
@@ -765,3 +794,11 @@ Planning-only verification belongs in a separate note below; it does not complet
 - [x] Skip an existing application trait and show the single-stub publish command, configured stub path, and manual copy instructions in the review warnings.
 - [x] Publish the display stub independently with `sirius-builder-display-stub` and as part of `sirius-builder-stubs`. Keep write-side conversion stubs separate.
 - Verification: the package suite passed 263 tests (one Windows terminal skip), and the docs suite passed 29. The deployment fixture generated a text-only resource followed by a rich-text resource and ran CRUD after removing Builder. Chromium reached the detail view in both layouts; the dialog scenario subsequently failed its separate assertion that a vetoed Delete displays an error.
+
+### Phase 10 — Create and Edit forms (November 30, 2026)
+
+- The generator connects Sirius forms to their application-owned actions and rechecks permissions on submission. Page mode navigates back to the Index with a flashed success toast. Dialog mode keeps the current table and refreshes it after commit. Delete, Restore and Permanent Delete require confirmation.
+- Chromium exercised generated pages and dialogs with invalid input, an Eloquent veto followed by a successful retry, update prefill and visible success toasts. The dialog scenario exercised Escape, focus restoration and reopening with a clean draft. The widget fixture loaded a remote label, enum option, rich text, phone number, currency amount and datetime through a Livewire update.
+- Full package gates passed on SQLite, MySQL, MariaDB and PostgreSQL. Each engine ran 264 passing tests with 1,055 assertions and one Windows terminal skip, plus its schema tests. The package suite verified denied direct calls after permission changes. The documentation suite passed 29 tests and 36 assertions, and all 14 Chromium scenarios passed with 158 assertions. The asset build and the production installation fixture passed.
+- Usage and upgrade notes are in [Create and Edit forms](ACTIONS.md#create-and-edit-forms), the listing guide, the generation guide and the public architecture page. Both READMEs link to the relevant documentation.
+- December 5 presentation update. Generated card source groups dialogs, alerts and toasts after the table. Create, edit and detail pages use card headers. Pages and dialogs share styled detail fields and keyboard-first Submit placement. Chromium verified both layouts, Back navigation and stable toast text alignment inside an open alert (14 scenarios, 229 assertions).

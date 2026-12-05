@@ -4,7 +4,7 @@ Phase 1 provides configuration, dependency discovery, and prerequisite checks. I
 
 ## Install and check a consuming application
 
-The package targets PHP `^8.3`, Laravel `^12.61.1 || ^13.12.0`, and Livewire 4. Both projects currently install Sirius UI 0.1.0. The documentation application's newer development tools do not raise the package runtime minimum.
+The package targets PHP `^8.3`, Laravel `^12.61.1 || ^13.12.0`, and Livewire 4. Both projects currently install Sirius UI 0.1.2. The documentation application's newer development tools do not raise the package runtime minimum.
 
 Until Builder has a published release, clone it beside an existing Laravel application and run these commands in that application:
 

@@ -19,7 +19,7 @@
     <ul>
         <li>PHP 8.3 or newer</li>
         <li>Laravel ^12.61.1 or ^13.12.0</li>
-        <li>Livewire 4 and Sirius UI ^0.1.0</li>
+        <li>Livewire 4 and Sirius UI ^0.1.2</li>
         <li>A configured database connection and an existing models directory</li>
     </ul>
 

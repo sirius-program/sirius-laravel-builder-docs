@@ -41,3 +41,13 @@ Actions apply the reviewed rules, then assign only selected writable columns. Un
 JSON text is validated and decoded for supported model casts. Uncast JSON uses its validated string. Supply decimal values as strings, such as `'1299.90'`. Database storage precision depends on the database type. Richtext uses HTML Purifier with a formatting and link allowlist. Images, scripts, style attributes and event attributes are excluded. The read-value helper sanitizes legacy richtext too. Custom model casts, database defaults, foreign records and tenant scopes should be represented in the consuming application's fixtures. The wizard reports omitted required columns for review. Supply those through the model or select them before generating a Create action.
 
 Rich text uses HTML Purifier from the application's production dependencies. The generator adds validation and conversion methods for the fields selected in that resource. Generated actions call the resource validation class and use Eloquent for persistence. See [production installation](SETUP.md#production-installation).
+
+## Create and Edit forms
+
+Choose **Pages** in the wizard to open Create and Edit at their own URLs. Select **Dialogs** to work from the Index and keep the current table search, page and filters. Only operations selected in the wizard get form controls. A protected resource also checks the policy when the form opens and on submission.
+
+Edit loads the selected row through its model scope. Passwords and hidden attributes are excluded from the initial form. Leaving an update password empty preserves the current password. For a remote Select, implement the configured same-origin endpoint and respond to `values[]` queries with the requested labels, for example `{"options":[{"value":"7","label":"Office supplies"}],"hasMore":false}`. Configure the allowed phone countries in Sirius UI for the numbers your application accepts.
+
+Submit runs Livewire validation and calls the generated action. Correct any errors next to the fields and submit again. Closing a form dialog discards the draft. A successful page submission returns to Index with a toast. A successful dialog submission closes the dialog, refreshes the table and displays a toast. If persistence fails, dismiss the alert to return to the draft.
+
+Existing application translation files are preserved on regeneration. When upgrading an existing resource, add the keys `completed.create`, `completed.update`, `confirm.restore` and `warning.restore` to your application's `sirius-crud.php` translations.

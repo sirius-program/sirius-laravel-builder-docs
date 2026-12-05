@@ -25,7 +25,7 @@ Edit the generated `ResourceTable.php` to adjust columns, search or sorting for 
 
 ## Row controls and feedback
 
-Generated pages use Sirius Cards. Hover or focus a row icon for its action label. View and Edit use navigable links when they open another page. Dialog and mutation actions use buttons. Delete and permanent deletion open a confirmation alert with Cancel available. Restore runs immediately. Successful mutations show a toast. Failures show an alert and report the exception on the server.
+Generated pages use Sirius Cards. Hover or focus a row icon for its action label. View and Edit use navigable links when they open another page. Dialog and mutation actions use buttons. Delete, Restore and Permanent Delete each open a confirmation alert with Cancel available. Successful mutations show a toast. Failures show an alert and report the exception on the server.
 
 ## Translate generated screens
 
@@ -59,6 +59,14 @@ Wizard prompts and review captions also accept English source strings in the sam
 
 For a User resource, this produces **Hapus pengguna?** and **Pengguna berhasil dihapus.** Laravel resolves messages at request time, so editing translations requires no regeneration. Sirius UI supplies its own table controls and pagination translations. Validation rules use the application's Laravel validation translations.
 
+Generated Create, View and Edit dialog buttons keep the same button element and replace its icon with the Sirius spinner while Livewire loads the dialog contents. The first click starts the request. Further Create, View or Edit clicks are ignored until it finishes, and the dialog opens once its content is ready. A failed load opens a Sirius danger alert. Create and Update submit buttons and Delete, Restore and Permanent Delete confirmation buttons replace their action icon with a spinner while their own request is pending. Cancel uses an X icon in both layouts.
+
+Create, detail and edit pages put their title in the card header. Both layouts group each detail value with its label. The detail page includes a Back button to the resource index. Forms place Cancel on the left and Submit on the far right. Keyboard focus reaches Submit before Cancel.
+
+The generated index groups the table, dialogs, alerts and success toasts in order. Toast titles and messages use the Sirius UI base font size and keep their size and alignment while a confirmation alert is open.
+
 ### Upgrade an existing resource
 
-Regenerate the related pages, actions, routes and breadcrumbs together. When calling a generated route with named parameters, replace `route('users.show', ['record' => $user])` with `route('users.show', ['user' => $user])`. Passing the model positionally still works. Review published table stubs against the shipped template to pick up the resource label used when there are no visible columns.
+Regenerate the related pages, actions, routes and breadcrumbs together. If your application already owns a sirius-crud translation file, add the `back` key with the label for the Back button. When calling a generated route with named parameters, replace `route('users.show', ['record' => $user])` with `route('users.show', ['user' => $user])`. Passing the model positionally still works. Review published table stubs against the shipped template to pick up the resource label used when there are no visible columns.
+
+The generated ResourceTable uses Sirius UI’s RowNumberColumn to number rows across pages. Refresh any published table stub when upgrading to Sirius UI 0.1.2. The No. and Actions columns are centered and fixed at 50px and 160px. Number and currency columns align right. Boolean cells use Sirius badges with translated Yes (success) and No (danger) labels. Null values leave the cell empty.

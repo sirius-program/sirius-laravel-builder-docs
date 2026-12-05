@@ -6,6 +6,10 @@
 
 @source '../views';
 
+/* Browser fixtures generate their Blade views outside the application. */
+
+@source '../../vendor/sirius/laravel-builder/src/Generators';
+
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* Shared font configuration */

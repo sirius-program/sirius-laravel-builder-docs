@@ -30,11 +30,14 @@ Use the exact placeholders below, including the surrounding **%{** and **}%**. E
 | livewire.stub | namespace and class identify the component. members contains its PHP members. view is the quoted PHP expression for the view name. |
 | displays-fields.stub | Complete PHP source for the shared App\Traits\DisplaysFields trait, including all display formatters. No placeholders. |
 | number, json, floating, temporal, check, password, verify-password and clean stubs | Method fragments with no placeholders. The generator includes the fragments needed by the selected fields. |
-| table.stub | namespace and model identify the generated table and its Eloquent model. fields defines display columns, guard authorizes listing, query returns the scoped builder, members adds optional filters and action methods, and actions_view identifies the row controls. |
+| boolean-badge.stub | namespace selects the configured Sirius Badge component for translated boolean values. |
+| table.stub | namespace and model identify the generated table and its Eloquent model. fields defines display columns, guard authorizes listing, query returns the scoped builder, members adds optional filters and action methods, actions_view identifies the row controls, and boolean_view renders boolean cells. |
 | view.stub | content is rendered Blade markup inside the root element. |
 | pest.stub | namespace is the test file’s PHP namespace. Add `namespace %{namespace}%;` after the strict types declaration when upgrading older published Pest stubs. description is a quoted PHP string and body contains Pest assertions. |
 | breadcrumb.stub | name is the quoted route name, parameters extend the callback after the trail argument (including a leading comma when present), and body defines the trail. This is a PHP fragment. |
 | field.stub | namespace and component select the Sirius Blade tag. id also supplies the stable wire key. binding is the Livewire property path. label is a PHP string expression and attributes contains the control-specific Blade attributes. |
+
+When upgrading a published `table.stub`, merge the current template before regenerating. Remove the old `render()` override and replace the number column's `view` with its `format` callback. ResourceTable uses the standard Sirius table view and numbers rows directly. Previously generated `table-layout.blade.php` and `row-number.blade.php` can be removed after checking for custom references.
 
 For a previously published validation stub, change the literal declaration `final class ResourceValidation` to `final class %{class}%` so each resource receives its own class name.
 
@@ -44,7 +47,7 @@ After upgrading Builder, compare each override with its counterpart in **vendor/
 
 A password named **secret** in scope **product** binds to **form.secret** and **form.secret_confirmation** with distinct IDs. Its confirmation uses the wizard label. Initialize both properties empty when editing a record. Selects render enum options as value/label records and keep string IDs, including leading zeros. A remote select receives **search-url** only when the developer supplies an endpoint.
 
-Currency exposes an unformatted decimal string. Date/time fields use the Sirius datetime picker. Sirius UI 0.1.0 accepts a limited set of input types, so email and URL use its text input with the corresponding inputmode and field validation. The renderer uses the configured Blade namespace and explicit error keys. Give each mounted form a distinct stable scope when rendering the same resource more than once.
+Currency exposes an unformatted decimal string. Date/time fields use the Sirius datetime picker. Sirius UI 0.1.1 accepts a limited set of input types, so email and URL use its text input with the corresponding inputmode and field validation. The renderer uses the configured Blade namespace and explicit error keys. Give each mounted form a distinct stable scope when rendering the same resource more than once.
 
 ## Customize the shared display trait
 

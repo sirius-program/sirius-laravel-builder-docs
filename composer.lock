@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "3748542cbe719cd5bcc8eee6aacf2b9f",
+    "content-hash": "0c9ecc6b39cc8c18945d23f975921f64",
     "packages": [
         {
             "name": "blade-ui-kit/blade-heroicons",
@@ -3735,16 +3735,16 @@
         },
         {
             "name": "sirius/ui",
-            "version": "v0.1.0",
+            "version": "v0.1.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/sirius-program/sirius-ui.git",
-                "reference": "8399b2b4b6f86f179af0aa41f5f2dba86556b451"
+                "reference": "953f5df5539e5d4687d2601904d5aa9503b14042"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sirius-program/sirius-ui/zipball/8399b2b4b6f86f179af0aa41f5f2dba86556b451",
-                "reference": "8399b2b4b6f86f179af0aa41f5f2dba86556b451",
+                "url": "https://api.github.com/repos/sirius-program/sirius-ui/zipball/953f5df5539e5d4687d2601904d5aa9503b14042",
+                "reference": "953f5df5539e5d4687d2601904d5aa9503b14042",
                 "shasum": ""
             },
             "require": {
@@ -3805,7 +3805,7 @@
                 "issues": "https://github.com/sirius-program/sirius-ui/issues",
                 "source": "https://github.com/sirius-program/sirius-ui"
             },
-            "time": "2026-10-10T13:00:11+00:00"
+            "time": "2026-12-05T08:38:14+00:00"
         },
         {
             "name": "symfony/clock",
@@ -12222,7 +12222,7 @@
             "dist": {
                 "type": "path",
                 "url": "../sirius-laravel-builder",
-                "reference": "21d392dc9ad3d2110afd32e5b4cf73a3e8a61abf"
+                "reference": "156422994b6d35580b6adb59c6278e5113d757a1"
             },
             "require": {
                 "ezyang/htmlpurifier": "^4.18",
@@ -12230,7 +12230,7 @@
                 "laravel/prompts": "^0.3",
                 "nunomaduro/termwind": "^2.0",
                 "php": "^8.3",
-                "sirius/ui": "0.1.0"
+                "sirius/ui": "^0.1.2"
             },
             "require-dev": {
                 "diglactic/laravel-breadcrumbs": "^10.1",
@@ -12300,6 +12300,9 @@
                 ],
                 "prepare": [
                     "@php vendor/bin/testbench package:discover --ansi"
+                ],
+                "test:deployment": [
+                    "@php tests/Deployment/run.php"
                 ],
                 "test:database": [
                     "@php vendor/bin/pest --configuration=phpunit.database.xml --compact"

@@ -92,8 +92,10 @@ Unknown casts produce explicit customization warnings. In particular, do not rel
 
 Unit tests cover mapping precedence, unsupported mappings, rule parsing, exact numeric boundaries, enum compatibility, and canonical formats. Feature tests exercise Laravel validation, read-only fields, password confirmation, unique Update identity, foreign keys, and partial/expression indexes. Run full `composer test` for each process-level `BUILDER_TEST_DRIVER` (`sqlite`, `mysql`, `mariadb`, `pgsql`); the local engine configuration remains owner-managed. The existing CI matrix uses these same full gates. No UI changed, so no new browser acceptance is claimed.
 
-The wizard remains Phase 5; rendering and generation remain Phases 6 onward. Source contracts: [Laravel validation](https://laravel.com/framework/docs/validation/latest) and the installed Sirius UI 0.1.0 skill's canonical field references.
+The wizard remains Phase 5; rendering and generation remain Phases 6 onward. Source contracts: [Laravel validation](https://laravel.com/framework/docs/validation/latest) and the installed Sirius UI 0.1.1 skill's canonical field references.
 
 ## Choose the input control
 
 For a boolean, choose **checkbox** (default), **switch**, or **radio**. Radio renders Yes and No with values 1 and 0. For an enum, choose **select** (default) or **radio** with the discovered case labels and values. Remote choices use Select. The wizard shows the control in its review and retains it when you edit validation. All presentations keep the original validation and persistence rules.
+
+Generated forms use the Sirius UI required indicator for writable fields with an unconditional `required` rule for the current operation. Password confirmation follows the password requirement and becomes required when an optional password is entered. Livewire displays validation errors on submit.
