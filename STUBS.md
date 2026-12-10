@@ -24,10 +24,16 @@ Use the exact placeholders below, including the surrounding **%{** and **}%**. E
 
 | File | Placeholders and context |
 | --- | --- |
-| action.stub | namespace and class are PHP identifiers. parameters is the method parameter list, return_type the PHP return type, and body the handle method statements. |
+| resolves-action-models.stub | Shared App\Traits\ResolvesActionModels trait for single and bulk key resolution. No placeholders. |
+| action.stub | traits inserts the resolver in Delete, Restore and Force Delete actions. namespace and class are PHP identifiers. parameters is the method parameter list, return_type the PHP return type, and body the handle method statements. |
 | validation.stub | namespace, class and methods define the resource’s shared Laravel rules, messages and display labels. |
 | policy.stub | namespace and class identify the missing policy. methods contains the reviewed abilities with deny-by-default implementations. |
 | livewire.stub | namespace and class identify the component. members contains its PHP members. view is the quoted PHP expression for the view name. |
+| default-table-columns.stub and default-table-filters.stub | Shared table traits in App\Traits. No placeholders. |
+| yes-no.stub and operation.stub | Application enums in App\Enums. No placeholders. |
+| bulk-actions.stub | Sirius dropdown items and teleported confirmation alerts. namespace selects the Blade component prefix. |
+| bulk-write.stub | actions maps selected operation names to action classes. |
+| table-bulk.stub | model, scope, bulk_view, bulk_action, eligibility, permission and operations configure selection and submission. |
 | displays-fields.stub | Complete PHP source for the shared App\Traits\DisplaysFields trait, including all display formatters. No placeholders. |
 | number, json, floating, temporal, check, password, verify-password and clean stubs | Method fragments with no placeholders. The generator includes the fragments needed by the selected fields. |
 | boolean-badge.stub | namespace selects the configured Sirius Badge component for translated boolean values. |

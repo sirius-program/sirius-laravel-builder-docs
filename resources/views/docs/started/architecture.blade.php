@@ -25,6 +25,8 @@
     <h2 id="generated-application" tabindex="-1">The generated application</h2>
     <p>Actions under <code>App\Actions</code> authorize, validate, and persist data through a public <code>handle()</code> method. Livewire components manage UI state and delegate writes. Blade views render the interface without database queries.</p>
     <p>Choose separate Create and Edit pages for direct links, or open forms in dialogs on the Index to keep the current search and page. Both layouts validate fields on submission and show a success toast after the action commits.</p>
+    <p>Customize shared columns and filters in <code>App\Traits\DefaultTableColumns</code> and <code>App\Traits\DefaultTableFilters</code>. The <code>YesNo</code> and <code>Operation</code> enums in <code>App\Enums</code> supply translated labels and presentation defaults. The generator preserves these files on subsequent runs.</p>
+    <p>Filter the table before selecting rows. Bulk Delete, Restore and Permanent Delete act on the entire confirmed selection in one transaction. If a policy denies an operation or a row changes deletion state, the action rolls back.</p>
     <p>Consumer CRUD routes retain authentication and policy defaults. This public documentation website has no login or account features; that choice does not change generated application security.</p>
     
     <h2 id="boundaries" tabindex="-1">Executable boundaries</h2>

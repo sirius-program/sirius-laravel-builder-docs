@@ -51,3 +51,9 @@ Edit loads the selected row through its model scope. Passwords and hidden attrib
 Submit runs Livewire validation and calls the generated action. Correct any errors next to the fields and submit again. Closing a form dialog discards the draft. A successful page submission returns to Index with a toast. A successful dialog submission closes the dialog, refreshes the table and displays a toast. If persistence fails, dismiss the alert to return to the draft.
 
 Existing application translation files are preserved on regeneration. When upgrading an existing resource, add the keys `completed.create`, `completed.update`, `confirm.restore` and `warning.restore` to your application's `sirius-crud.php` translations.
+
+## Resolve models for destructive actions
+
+Selecting Delete, Restore or Permanent Delete generates `App\Traits\ResolvesActionModels` once. The generated actions call `resolveModels()` within their own transaction, passing an active or trashed query. The trait locks the matching rows in primary-key order for a batch and rejects empty, duplicate, invalid or incomplete selections. A single missing key still uses Eloquent's `findOrFail()` behavior. Each action keeps its own authorization, model events, mutation and exception handling.
+
+Regeneration preserves an existing trait and reports it during review. Publish the `sirius-builder-stubs` tag to customize `resolves-action-models.stub` for future applications.

@@ -8,7 +8,7 @@
 - Verify fresh generation followed by `composer install --no-dev` and a fresh PHP process. Cover listing, details, translations, validation, rich-text sanitization, and mutations. Apply this boundary to all remaining phases. Existing generated resources are outside the release scope.
 
 
-Status: Phases 0–10 implemented. Phase 11 is planned next for generated table filters and bulk mutations. Phase 12 follows with saved configurations and noninteractive generation.
+Status: Phases 0–11 implemented. Phase 12 covers saved configurations and noninteractive generation.
 
 Decision date: November 20, 2026.
 
@@ -452,30 +452,36 @@ Acceptance: both layouts support all selected operations without stale state, du
 
 ### Phase 11 — Generated table filters and bulk actions
 
+#### Shared defaults and query budget
+
+- [x] Generate application-owned DefaultTableColumns and DefaultTableFilters traits and YesNo and Operation enums once. Publish all four stubs, warn about existing files during review and preserve local customizations across regeneration. Allow per-resource overrides.
+- [x] Centralize translated labels, badge variants, boolean options, operation icons, button variants and confirmation and success messages. Use Sirius dropdown items for bulk operations and put Is Trashed? immediately before Reset filters.
+- [x] Lock and load selected models once per batch. Reuse the individual mutation path with each loaded model, preserving authorization, model vetoes and rollback. Test SELECT counts independently of per-model writes.
+
 #### Filters in both Index layouts
 
-- [ ] Generate filters from reviewed fields displayed in the table, including read-only fields. Exclude password fields, hashed attributes and fields excluded by model visibility. Use the configured Sirius UI namespace and translatable labels.
-- [ ] For date, time, datetime and timestamp columns, generate independent, inclusive Start and End controls. Use the corresponding Sirius picker and the application's time zone. Validate canonical values and reversed bounds. A time range must fit within the same day.
-- [ ] Generate a Select for booleans with All (default), Yes and No. An empty selection imposes no condition. Preserve false as a real filter value.
-- [ ] Use Select for enums and endpoint-backed choices, matching the stored value or ID exactly. Use a supported filter control matching the Create/Edit control where possible. Fall back to text input for unsupported controls. Compare numbers and currency by numeric equality and ordinary text, email and phone by partial match. Combine active filters and the existing search with AND.
-- [ ] For every SoftDeletes model, generate one dedicated **Is Trashed?** Select, even when the deletion timestamp was omitted or restore operations were deselected. This extends the existing trash filter. **All** includes active and trashed rows using `withTrashed()`. **Yes** shows only trashed rows using `onlyTrashed()`. **No** (default and reset) shows only active rows using `withoutTrashed()`. Apply the choice to the base query before pagination, including when All has an empty filter value. Preserve tenant and other global scopes. Omit this filter on ordinary models.
+- [x] Generate filters from reviewed fields displayed in the table, including read-only fields. Exclude password fields, hashed attributes and fields excluded by model visibility. Use the configured Sirius UI namespace and translatable labels.
+- [x] For date, time, datetime and timestamp columns, generate independent, inclusive Start and End controls. Use the corresponding Sirius picker and the application's time zone. Validate canonical values and reversed bounds. A time range must fit within the same day.
+- [x] Generate a Select for booleans with All (default), Yes and No. An empty selection imposes no condition. Preserve false as a real filter value.
+- [x] Use Select for enums and endpoint-backed choices, matching the stored value or ID exactly. Use a supported filter control matching the Create/Edit control where possible. Fall back to text input for unsupported controls. Compare numbers and currency by numeric equality and ordinary text, email and phone by partial match. Combine active filters and the existing search with AND.
+- [x] For every SoftDeletes model, generate one dedicated **Is Trashed?** Select, even when the deletion timestamp was omitted or restore operations were deselected. This extends the existing trash filter. **All** includes active and trashed rows using `withTrashed()`. **Yes** shows only trashed rows using `onlyTrashed()`. **No** (default and reset) shows only active rows using `withoutTrashed()`. Apply the choice to the base query before pagination, including when All has an empty filter value. Preserve tenant and other global scopes. Omit this filter on ordinary models.
 
-- [ ] In both Index layouts, use the Sirius UI danger text color for the row number and data cells of each SoftDeletes model whose `trashed()` method returns true. Evaluate each row independently of the **Is Trashed?** filter. Keep the original text and tone of badges (including success and danger) and the original action icon colors. Active rows use the normal table text color, including immediately after a successful restore and table refresh.
+- [x] In both Index layouts, use the Sirius UI danger text color for the row number and data cells of each SoftDeletes model whose `trashed()` method returns true. Evaluate each row independently of the **Is Trashed?** filter. Keep the original text and tone of badges (including success and danger) and the original action icon colors. Active rows use the normal table text color, including immediately after a successful restore and table refresh.
 
 #### Bulk Delete, Restore and Force Delete
 
-- [ ] Generate only the bulk operations selected in the wizard. Use the Sirius Table selection controls. Select only explicitly checked IDs, with the header checkbox toggling the current page. Retain selection across pages and sorting, and clear it when search or filters change.
-- [ ] Delete applies to active rows. Restore and Force Delete apply only to trashed rows on SoftDeletes models. In the All view, determine eligibility from the entire selection, including other pages. Offer Delete for an all-active selection and the enabled trash operations for an all-trashed selection. For mixed selections, explain that a single deletion state is required and let the user narrow the selection. Never silently act on a subset.
-- [ ] Use a Sirius confirmation alert with the operation and selected count. Cancellation preserves the selection and performs no mutation. On submit, re-query unique IDs within the applicable model scope and deletion state, lock rows in a deterministic order, and authorize every row. Use the model connection and a single transaction for the batch. Preserve Eloquent events and the generated actions' persistence rules.
-- [ ] Roll back the entire batch for missing, unauthorized, stale or ineligible rows, model-event vetoes and database failures. Preserve selection and show a translated failure alert without disclosing inaccessible rows. After a successful commit, clear selection, refresh the table once, and show one translated success toast with the affected count.
+- [x] Generate only the bulk operations selected in the wizard. Use the Sirius Table selection controls. Select only explicitly checked IDs, with the header checkbox toggling the current page. Retain selection across pages and sorting, and clear it when search or filters change.
+- [x] Delete applies to active rows. Restore and Force Delete apply only to trashed rows on SoftDeletes models. In the All view, determine eligibility from the entire selection, including other pages. Offer Delete for an all-active selection and the enabled trash operations for an all-trashed selection. For mixed selections, explain that a single deletion state is required and let the user narrow the selection. Never silently act on a subset.
+- [x] Use a Sirius confirmation alert with the operation and selected count. Cancellation preserves the selection and performs no mutation. On submit, re-query unique IDs within the applicable model scope and deletion state, lock rows in a deterministic order, and authorize every row. Use the model connection and a single transaction for the batch. Preserve Eloquent events and the generated actions' persistence rules.
+- [x] Roll back the entire batch for missing, unauthorized, stale or ineligible rows, model-event vetoes and database failures. Preserve selection and show a translated failure alert without disclosing inaccessible rows. After a successful commit, clear selection, refresh the table once, and show one translated success toast with the affected count.
 
 #### Acceptance and verification
 
-- [ ] Browser-test row text colors in light and dark themes. In **All**, verify that a trashed row has red text alongside an active row with normal text. In **Yes**, verify that all displayed rows have red text. Restore a row in **All** and verify its text returns to normal after refresh.
+- [x] Browser-test row text colors in light and dark themes. In **All**, verify that a trashed row has red text alongside an active row with normal text. In **Yes**, verify that all displayed rows have red text. Restore a row in **All** and verify its text returns to normal after refresh.
 
-- [ ] Test filter mappings, optional and reversed bounds, all three boolean and deletion states, combined search/filter queries, pagination and row numbering. Verify visibility and tenant boundaries on SQLite, MySQL, MariaDB and PostgreSQL.
-- [ ] Test bulk actions against real scoped rows, including forged IDs, cross-page selections, mixed states, stale data and a veto on a later row that rolls back an earlier write. Browser-test both layouts, cancellation, failures, successful feedback and a single table refresh.
-- [ ] Verify generated resources work after a production install without Builder. Update English usage docs, READMEs and the evidence log. Run the Composer gates in each changed project, the relevant browser suite, asset build and deployment fixture.
+- [x] Test filter mappings, optional and reversed bounds, all three boolean and deletion states, combined search/filter queries, pagination and row numbering. Verify visibility and tenant boundaries on SQLite, MySQL, MariaDB and PostgreSQL.
+- [x] Test bulk actions against real scoped rows, including forged IDs, cross-page selections, mixed states, stale data and a veto on a later row that rolls back an earlier write. Browser-test both layouts, cancellation, failures, successful feedback and a single table refresh.
+- [x] Verify generated resources work after a production install without Builder. Update English usage docs, READMEs and the evidence log. Run the Composer gates in each changed project, the relevant browser suite, asset build and deployment fixture.
 
 ### Phase 12 — Saved configurations and noninteractive generation
 
@@ -802,3 +808,11 @@ Planning-only verification belongs in a separate note below; it does not complet
 - Full package gates passed on SQLite, MySQL, MariaDB and PostgreSQL. Each engine ran 264 passing tests with 1,055 assertions and one Windows terminal skip, plus its schema tests. The package suite verified denied direct calls after permission changes. The documentation suite passed 29 tests and 36 assertions, and all 14 Chromium scenarios passed with 158 assertions. The asset build and the production installation fixture passed.
 - Usage and upgrade notes are in [Create and Edit forms](ACTIONS.md#create-and-edit-forms), the listing guide, the generation guide and the public architecture page. Both READMEs link to the relevant documentation.
 - December 5 presentation update. Generated card source groups dialogs, alerts and toasts after the table. Create, edit and detail pages use card headers. Pages and dialogs share styled detail fields and keyboard-first Submit placement. Chromium verified both layouts, Back navigation and stable toast text alignment inside an open alert (14 scenarios, 229 assertions).
+
+### Phase 11 — Generated table filters and bulk actions (December 10, 2026)
+
+- Both layouts use the application’s DefaultTableColumns and DefaultTableFilters traits. The YesNo and Operation enums provide translated choices, visuals and bulk feedback. Shared stubs are publishable. Regeneration tests preserve local changes and verify review notices.
+- The Sirius dropdown uses menu items. Livewire teleports confirmation alerts outside the closing dropdown. Is Trashed? appears immediately above Reset filters. Browser tests checked mixed and cross-page selection, search and filter resets, cancellation, failed writes, restored colors and one rendered table response after success.
+- BulkAction passes all selected keys to the selected action. A two-model Delete test measured one SELECT for the locked rows. The same transaction runs each model’s policy and Eloquent mutation. Tests covered invalid keys, a changed deletion state, missing rows, global scopes and a later model veto.
+- PHP 8.3 package gates passed on SQLite, MySQL, MariaDB and PostgreSQL with 265 passing tests, 1,166 assertions and one skipped test per run. Schema checks passed on all four engines. The production fixture exercised bulk permanent deletion after removing Builder. The docs gate passed 29 tests with 36 assertions. The asset build and all 14 browser scenarios passed with 297 assertions.
+- See [table filters and bulk actions](LISTING.md#filters-and-bulk-actions) and [shared stubs](STUBS.md).

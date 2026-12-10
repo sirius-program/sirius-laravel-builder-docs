@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Traits\DisplaysFields;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\DB;
@@ -12,7 +11,6 @@ use Illuminate\Support\Facades\Vite;
 use Sirius\LaravelBuilder\Definitions\FieldType;
 use Sirius\LaravelBuilder\Definitions\Layout;
 use Sirius\LaravelBuilder\Definitions\ModelDefinition;
-use Sirius\LaravelBuilder\Definitions\Operation;
 use Sirius\LaravelBuilder\Definitions\OperationSelection;
 use Sirius\LaravelBuilder\Definitions\PolicyDefinition;
 use Sirius\LaravelBuilder\Definitions\ResourceDefinition;
@@ -35,13 +33,14 @@ it('searches the generated index and opens the selected record', function (Layou
         $table->id();
         $table->string('title');
         $table->boolean('available')->nullable();
+        $table->softDeletes();
     });
     $db->table('browser_listings')->insert([['title' => 'Amber desk', 'available' => true], ['title' => 'Oak desk', 'available' => false]]);
 
     BrowserListing::deleting(static fn (BrowserListing $record): bool => $record->getKey() !== 1);
     BrowserListing::creating(static fn (BrowserListing $listing): ?bool => $listing->title === 'Rejected desk' ? false : null);
 
-    $definition = new ModelDefinition(BrowserListing::class, 'BrowserListing', false);
+    $definition = new ModelDefinition(BrowserListing::class, 'BrowserListing', true);
     $identity = (new ResourceNamer)->identify($definition, 'browser_listings', 'Browser' . ucfirst($layout->value));
     $identity = new ResourceIdentity($identity->name, $identity->suggestedTable, $identity->livewireNamespace, $identity->actionNamespace, $identity->viewPath, $identity->viewName, $identity->testPath, new RouteDefinition($identity->routes->urlPrefix, $identity->routes->namePrefix, ['web']));
     $schema = app(SchemaInspector::class)->inspect(new BrowserListing);
@@ -51,7 +50,7 @@ it('searches the generated index and opens the selected record', function (Layou
         $planner->plan($schema, $schema->columns[0], FieldType::Number),
         $planner->plan($schema, $schema->columns[2], FieldType::Boolean),
     ];
-    $resource = new ResourceDefinition($definition, $identity, new OperationSelection(false, [Operation::Create, Operation::Update, Operation::Delete]), $layout, new PolicyDefinition(false), array_column($plans, 'field'), fieldPlans: $plans);
+    $resource = new ResourceDefinition($definition, $identity, new OperationSelection(true), $layout, new PolicyDefinition(false), array_column($plans, 'field'), fieldPlans: $plans);
 
     $files = new Filesystem;
     $original = base_path();
@@ -72,8 +71,11 @@ it('searches the generated index and opens the selected record', function (Layou
             app()->useLangPath($originalLang);
         }
 
-        if (!trait_exists(DisplaysFields::class)) {
-            require $temporary . '/app/Traits/DisplaysFields.php';
+        foreach (['Traits/ResolvesActionModels', 'Traits/DisplaysFields', 'Traits/DefaultTableColumns', 'Traits/DefaultTableFilters', 'Enums/YesNo', 'Enums/Operation'] as $path) {
+            $class = 'App\\' . str_replace('/', '\\', $path);
+            if (!trait_exists($class) && !enum_exists($class)) {
+                require $temporary . '/app/' . $path . '.php';
+            }
         }
 
         foreach ($files->files($temporary . '/app/Livewire/' . $identity->name) as $file) {
@@ -95,13 +97,13 @@ it('searches the generated index and opens the selected record', function (Layou
         $page = visit($identity->routes->urlPrefix);
         $page->assertSeeIn('[data-table-row="1"] .sir-badge.sir-tone--success', 'Yes')
             ->assertSeeIn('[data-table-row="2"] .sir-badge.sir-tone--danger', 'No')
-            ->assertScript("Math.round(document.querySelector('[data-sir-table] th:first-child').getBoundingClientRect().width)", 50)
+            ->assertScript("Math.round(document.querySelector('[data-sir-table] th:nth-child(2)').getBoundingClientRect().width)", 50)
             ->assertScript("Math.round(document.querySelector('[data-sir-table] th:last-child').getBoundingClientRect().width)", 160)
-            ->assertScript("getComputedStyle(document.querySelector('[data-table-row] td:first-child')).textAlign", 'center')
+            ->assertScript("getComputedStyle(document.querySelector('[data-table-row] td:nth-child(2)')).textAlign", 'center')
             ->assertScript("getComputedStyle(document.querySelector('[data-table-row] td:last-child')).textAlign", 'center')
-            ->assertScript("getComputedStyle(document.querySelector('[data-sir-table] th:nth-child(3)')).textAlign", 'right')
+            ->assertScript("getComputedStyle(document.querySelector('[data-sir-table] th:nth-child(4)')).textAlign", 'right')
             ->assertScript("getComputedStyle(document.querySelector('[data-table-row] td:last-child .sir-table-actions')).justifyContent", 'center')
-            ->assertScript("getComputedStyle(document.querySelector('[data-table-row] td:nth-child(3)')).textAlign", 'right');
+            ->assertScript("getComputedStyle(document.querySelector('[data-table-row] td:nth-child(4)')).textAlign", 'right');
         $holdRequest = static function (bool $fail = false) use ($page): void {
             $page->script('window.failDialogRequest = ' . ($fail ? 'true' : 'false'));
             $page->script(<<<'JS'
@@ -191,7 +193,7 @@ it('searches the generated index and opens the selected record', function (Layou
         $page->assertSeeIn($submit, 'Submit')->assertValue($input, 'Birch desk')->fill($input, 'Birch desk updated')->click($submit)->assertSeeIn('[data-table-row="3"]', 'Birch desk updated')->assertMissing('dialog[open]')
             ->assertVisible('#' . $toastPrefix . '-update-panel')
             ->assertSee('Amber desk')
-            ->fill('input[type=search]', 'Oak')
+            ->fill('.sir-table-search input', 'Oak')
             ->assertDontSee('Amber desk')
             ->assertSee('Oak desk');
         $openDialog('[aria-label="View"]');
@@ -213,10 +215,88 @@ it('searches the generated index and opens the selected record', function (Layou
             $page->click('dialog[open] button[type=submit]')->assertVisible('dialog[open] button[aria-busy=true]:disabled .sir-spinner');
             $page->script('window.releaseDialogRequest()');
             $page->assertSee('Browser dialogs deleted.')->assertDontSee('Oak desk');
-            $page->fill('input[type=search]', 'Amber')->click('[aria-label="Delete"]')->click('dialog[open] button[type=submit]')
+            $page->fill('.sir-table-search input', 'Amber')->click('[aria-label="Delete"]')->click('dialog[open] button[type=submit]')
                 ->assertSeeIn('dialog[open]', 'Operation failed')->assertSee('Amber desk');
         }
 
+        // Start at the index with a clean selection and exercise the generated bulk controls.
+        $page = visit($identity->routes->urlPrefix);
+        $selectRow = '[data-table-row="3"] input[type=checkbox]';
+        $bulkButton = '[data-table-bulk] [aria-haspopup]';
+        $page->assertPresent('.sir-table-filter-fields > div:last-of-type [id$="-filter-trash"]')
+            ->click($selectRow)->click($bulkButton)->assertVisible('[data-table-bulk] [role=menuitem]')->click('[data-table-bulk] [data-sir-dialog-open$="-confirm-delete"]')
+            ->assertSeeIn('dialog[open]', '1 selected')->click('dialog[open] [data-sir-dialog-close]')
+            ->assertPresent($selectRow . ':checked');
+
+        if ($page->script("document.querySelector('[data-table-bulk] [aria-haspopup]').getAttribute('aria-expanded')") === 'false') {
+            $page->click($bulkButton);
+        }
+
+        $page->click('[data-table-bulk] [data-sir-dialog-open$="-confirm-delete"]');
+        $page->script(<<<'JS'
+            () => {
+                const fetch = window.fetch;
+                window.bulkRenders = 0;
+                window.fetch = async (...args) => {
+                    const response = await fetch(...args);
+                    if (response.url.includes('/update')) {
+                        const body = await response.clone().json();
+                        window.bulkRenders += body.components.filter(item => item.effects.html?.includes('data-sir-table')).length;
+                    }
+                    return response;
+                };
+            }
+            JS);
+        $page->click('dialog[open] button[wire\\:click]')->assertDontSee('Birch desk updated')->assertSee('1 item changed.')
+            ->assertScript('window.bulkRenders', 1);
+        $setTrash = static function (string $value) use ($page): void {
+            $page->script("Livewire.find(document.querySelector('[data-sir-table]').getAttribute('wire:id')).\$set('filters.trash', " . json_encode($value) . ')');
+        };
+
+        $setTrash('');
+        $page->assertSee('Birch desk updated')->assertSee('Amber desk');
+        $color = "getComputedStyle(document.querySelector('[data-table-row=\"3\"] td:nth-child(2)')).color";
+
+        foreach (['light', 'dark'] as $theme) {
+            $page->script("document.documentElement.classList.toggle('dark', '$theme' === 'dark')");
+            $page->assertScript("$color !== getComputedStyle(document.querySelector('[data-table-row=\"1\"] td:nth-child(2)')).color", true);
+        }
+
+        $page->click($selectRow)->assertPresent('[data-sir-table][data-selection-count="1"]')
+            ->click('[data-table-row="1"] input[type=checkbox]')->assertPresent('[data-sir-table][data-selection-count="2"]')
+            ->click($bulkButton)->assertSee('Select eligible items with the same deletion state.')
+            ->assertMissing('[data-table-bulk] [role=menuitem]')->click($bulkButton);
+        $setTrash('1');
+        $page->assertDontSee('Amber desk')->assertSee('Birch desk updated')
+            ->assertPresent('[data-sir-table][data-selection-count="0"]')
+            ->assertScript("Array.from(document.querySelectorAll('[data-table-row]')).every(row => !!row.querySelector('[data-crud-trashed]'))", true);
+        $setTrash('');
+        $page->assertSee('Amber desk')->click($selectRow)->click($bulkButton)
+            ->click('[data-table-bulk] [data-sir-dialog-open$="-confirm-restore"]')->click('dialog[open] button[wire\\:click]')
+            ->assertMissing('[data-table-row="3"] [data-crud-trashed]')
+            ->assertScript("$color === getComputedStyle(document.querySelector('[data-table-row=\"1\"] td:nth-child(2)')).color", true);
+
+        $page->click('[data-table-row="1"] input[type=checkbox]')->click($bulkButton)
+            ->click('[data-table-bulk] [data-sir-dialog-open$="-confirm-delete"]')->click('dialog[open] button[wire\\:click]')
+            ->assertSeeIn('dialog[open]', 'The selection could not be changed.')
+            ->click('dialog[open] [data-sir-dialog-close]')->assertPresent('[data-table-row="1"] input:checked');
+
+        foreach (range(1, 12) as $number) {
+            BrowserListing::create(['title' => 'Another desk ' . $number]);
+        }
+
+        $page = visit($identity->routes->urlPrefix);
+        $page->click('[data-table-row="1"] input[type=checkbox]')->click('[data-sir-table] nav button:last-child')
+            ->click('[data-sir-table] thead input[type=checkbox]')->assertMissing('[data-table-row="1"]')
+            ->click($bulkButton)->click('[data-table-bulk] [data-sir-dialog-open$="-confirm-delete"]')
+            ->assertSeeIn('dialog[open]', 'selected')->click('dialog[open] [data-sir-dialog-close]')->assertMissing('dialog[open]');
+        $page->assertScript("Number(document.querySelector('[data-sir-table]').dataset.selectionCount) > 1", true)
+            ->click('.sir-table-search input')->fill('.sir-table-search input', 'Amber')->assertSee('Amber desk')->assertDontSee('Another desk 12')
+            ->assertScript("document.querySelector('[data-sir-table]').dataset.selectionCount", '0');
+        $page->script("Livewire.find(document.querySelector('[data-sir-table]').getAttribute('wire:id')).\$set('filters.field_available', '0')");
+        $page->assertDontSee('Amber desk');
+        $page->script("Livewire.find(document.querySelector('[data-sir-table]').getAttribute('wire:id')).\$set('filters.field_available', '1')");
+        $page->assertSee('Amber desk');
         $page->assertNoJavaScriptErrors();
     } finally {
         $files->deleteDirectory($temporary);
