@@ -8,7 +8,7 @@
 - Verify fresh generation followed by `composer install --no-dev` and a fresh PHP process. Cover listing, details, translations, validation, rich-text sanitization, and mutations. Apply this boundary to all remaining phases. Existing generated resources are outside the release scope.
 
 
-Status: Phases 0–11 implemented. Phase 12 covers saved configurations and noninteractive generation.
+Status: Phases 0–12 implemented. Phase 13 covers generated Pest suites and complete acceptance fixtures.
 
 Decision date: November 20, 2026.
 
@@ -485,15 +485,15 @@ Acceptance: both layouts support all selected operations without stale state, du
 
 ### Phase 12 — Saved configurations and noninteractive generation
 
-- [ ] Define a versioned JSON schema for the complete agreed resource definition.
-- [ ] Implement configuration export/import with documented command options, alongside `--dry-run` and `--no-interaction`.
-- [ ] Export definitions only, never credentials, live record values, or password input.
-- [ ] Revalidate imported definitions against the current model/schema/dependencies and report schema drift.
-- [ ] Fail clearly on missing information, unknown config versions, unresolved policies, and conflicts in noninteractive mode.
-- [ ] Allow explicit overwrite-target lists without silently turning off conflict checks.
-- [ ] Guarantee equivalent interactive and imported definitions generate equivalent content.
-- [ ] Test round trips, malformed JSON, stale schemas, deterministic output, and dry runs that leave all application files unchanged.
-- [ ] Add/update automation/CI usage documentation and READMEs; run `composer test` in both changed projects.
+- [x] Define a versioned JSON schema for the complete agreed resource definition.
+- [x] Implement configuration export/import with documented command options, alongside `--dry-run` and `--no-interaction`.
+- [x] Export definitions only, never credentials, live record values, or password input.
+- [x] Revalidate imported definitions against the current model/schema/dependencies and report schema drift.
+- [x] Fail clearly on missing information, unknown config versions, unresolved policies, and conflicts in noninteractive mode.
+- [x] Allow explicit overwrite-target lists without silently turning off conflict checks.
+- [x] Guarantee equivalent interactive and imported definitions generate equivalent content.
+- [x] Test round trips, malformed JSON, stale schemas, deterministic output, and dry runs that leave all application files unchanged.
+- [x] Add/update automation/CI usage documentation and READMEs; run `composer test` in both changed projects.
 
 Acceptance: a saved configuration reproduces reviewed output without prompts, and missing required decisions fail with actionable errors.
 
@@ -816,3 +816,10 @@ Planning-only verification belongs in a separate note below; it does not complet
 - BulkAction passes all selected keys to the selected action. A two-model Delete test measured one SELECT for the locked rows. The same transaction runs each model’s policy and Eloquent mutation. Tests covered invalid keys, a changed deletion state, missing rows, global scopes and a later model veto.
 - PHP 8.3 package gates passed on SQLite, MySQL, MariaDB and PostgreSQL with 265 passing tests, 1,166 assertions and one skipped test per run. Schema checks passed on all four engines. The production fixture exercised bulk permanent deletion after removing Builder. The docs gate passed 29 tests with 36 assertions. The asset build and all 14 browser scenarios passed with 297 assertions.
 - See [table filters and bulk actions](LISTING.md#filters-and-bulk-actions) and [shared stubs](STUBS.md).
+
+### Phase 12 — Saved configurations and noninteractive generation (December 11, 2026)
+
+- Added the version 1 JSON schema and the `--export`, `--import` and repeatable `--overwrite` options. The wizard stages configuration exports in the same reviewed manifest as generated PHP and Blade files. Imports recheck model discovery, schema fingerprints, field mappings, validation, permissions, dependencies and breadcrumb targets.
+- Both Pages and Dialogs reproduced the generated files byte for byte. The 19 configuration tests covered dry runs, cancellation, repeated imports, malformed or incomplete decisions, changed schemas, missing production packages, exact overwrite approval, and omission of database defaults and row values.
+- On Windows, the PHP 8.3.35 SQLite package gate passed with 284 tests and 1,332 assertions. The native rich keyboard prompt test was skipped on Windows. The PHP 8.5.13 documentation gate passed with 29 tests and 36 assertions. Rector warned about the existing deprecated earlyReturn preset in the package.
+- See [saved configurations and CI](WIZARD.md#saved-configurations-and-ci).
