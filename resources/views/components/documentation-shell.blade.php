@@ -24,7 +24,6 @@
     <aside class="builder-docs-sidebar" aria-label="Documentation sidebar">
         <div class="builder-docs-brand"><x-documentation-brand /></div>
         <div class="builder-docs-scroll"><x-documentation-navigation :section="$section" /></div>
-        <div class="builder-docs-status"><x-sirius::badge variant="outline" size="sm">Foundation milestone</x-sirius::badge></div>
     </aside>
     <div class="builder-docs-workspace">
         <header class="builder-docs-header">

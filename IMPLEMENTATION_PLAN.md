@@ -8,7 +8,7 @@
 - Verify fresh generation followed by `composer install --no-dev` and a fresh PHP process. Cover listing, details, translations, validation, rich-text sanitization, and mutations. Apply this boundary to all remaining phases. Existing generated resources are outside the release scope.
 
 
-Status: Phases 0–13 implemented. Phase 14 covers documentation and working demonstrations.
+Status: Phases 0–14 implemented.
 
 Decision date: November 20, 2026.
 
@@ -516,17 +516,17 @@ Acceptance: generated suites execute successfully for supported reference fixtur
 
 Documentation already grows in every phase. Phase 1 delivers the public homepage, Sirius theme, and authentication removal; this phase completes navigation, examples, and end-to-end demonstrations without reintroducing authentication.
 
-- [ ] Complete English guides for installation, compatibility, quick start, architecture, discovery, databases, fields, validation, operations, layouts, routes, policies, stubs, configuration files, testing, and troubleshooting.
-- [ ] Use Sirius UI throughout documentation navigation/forms/demonstrations and align light/dark semantic tokens with the upstream palette.
-- [ ] Refresh the homepage introduction, supported-feature descriptions, quick-start links, and page/dialog previews to reflect the implemented package rather than planned capabilities.
-- [ ] Remove obsolete Flux dependencies only after remaining usages are migrated and tested; keep the documentation site free of authentication/account features.
-- [ ] Keep documentation and demonstrations accessible without login. Scope writable demo data to each anonymous session with synthetic fixtures, CSRF protection, and server-side validation; do not expose shared application data for unrestricted writes.
-- [ ] Provide working page-mode and dialog-mode examples with synthetic data, scoped demo policies, enum fields, a same-origin select endpoint, and soft-delete examples.
-- [ ] Isolate demonstration state from real application data and make resetting demo fixtures explicit and limited to the demo environment.
-- [ ] Show demo-specific guest/session authorization explicitly; reject cross-session access and keep the generator's authenticated routes and deny-by-default policy scaffold unchanged.
-- [ ] Test anonymous homepage/documentation/demo access, session-isolated mutations, removal of auth/account routes, navigation, responsive layouts, dark mode, and both full CRUD journeys in a browser.
-- [ ] Finalize the docs README and minimal package README docs link without inventing an unconfigured deployment URL.
-- [ ] Run both projects' `composer test`, docs/browser acceptance tests, and the docs production asset build.
+- [x] Complete English guides for installation, compatibility, quick start, architecture, discovery, databases, fields, validation, operations, layouts, routes, policies, stubs, configuration files, testing, and troubleshooting.
+- [x] Use Sirius UI throughout documentation navigation/forms/demonstrations and align light/dark semantic tokens with the upstream palette.
+- [x] Refresh the homepage introduction, supported-feature descriptions, quick-start links, and page/dialog previews to reflect the implemented package rather than planned capabilities.
+- [x] Remove obsolete Flux dependencies only after remaining usages are migrated and tested; keep the documentation site free of authentication/account features.
+- [x] Keep documentation and demonstrations accessible without login. Scope writable demo data to each anonymous session with synthetic fixtures, CSRF protection, and server-side validation; do not expose shared application data for unrestricted writes.
+- [x] Provide working page-mode and dialog-mode examples with synthetic data, scoped demo policies, enum fields, a same-origin select endpoint, and soft-delete examples.
+- [x] Isolate demonstration state from real application data and make resetting demo fixtures explicit and limited to the demo environment.
+- [x] Show demo-specific guest/session authorization explicitly; reject cross-session access and keep the generator's authenticated routes and deny-by-default policy scaffold unchanged.
+- [x] Test anonymous homepage/documentation/demo access, session-isolated mutations, removal of auth/account routes, navigation, responsive layouts, dark mode, and both full CRUD journeys in a browser.
+- [x] Finalize the docs README and minimal package README docs link without inventing an unconfigured deployment URL.
+- [x] Run both projects' `composer test`, docs/browser acceptance tests, and the docs production asset build.
 
 Acceptance: a developer can install the package, generate either layout, customize stubs, and understand required policy/fixture changes using the docs alone.
 
@@ -831,3 +831,10 @@ Planning-only verification belongs in a separate note below; it does not complet
 - On Windows, the PHP 8.3 Builder gate passed 284 tests with 1,350 assertions. The native rich keyboard prompt test was skipped. Generated feature suites passed 89 tests with 124 assertions. Generated Chromium suites passed 30 tests with 102 assertions using the docs browser runner. The production deployment fixture passed after removing development dependencies.
 - The docs gate passed 29 tests with 36 assertions. All 14 docs browser scenarios passed with 297 assertions after updating the bulk-delete assertion to the operation-specific success text. The docs asset build passed with warnings about optional font optimization and chunk size. Builder's Rector check reported the existing deprecated earlyReturn preset.
 - See [generated tests and fixture customization](GENERATED_TESTS.md).
+
+### Phase 14 — Documentation and working demonstrations (December 11, 2026)
+
+- Published 13 English guides through the documentation navigation, including the [quick start](QUICK_START.md) and [troubleshooting](TROUBLESHOOTING.md). The homepage links to both working layouts.
+- The Pages and Dialogs demos share a session-scoped library, guest policy and transactional actions. Both support enum and remote shelf selection, validation, soft deletion, restoration and permanent deletion. A CSRF-protected reset restores only the current session's sample books.
+- Feature tests exercised forged keys, mixed-session bulk selections, reset isolation and invalid input. Chromium completed both CRUD journeys, including mobile layout and theme switching.
+- On Windows, the Builder SQLite gate passed 284 tests with 1,350 assertions and one platform-specific skip. The docs gate passed 34 tests with 99 assertions. All 16 docs browser scenarios passed with 337 assertions. The production asset build passed with a JavaScript chunk-size warning.

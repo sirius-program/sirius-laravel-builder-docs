@@ -18,7 +18,11 @@
 - [Database inspection and real-engine tests](DATABASE_INSPECTION.md)
 - [Architecture and Phase 0 testing foundation](ARCHITECTURE.md)
 
-Phases 0–4 establish the architecture baseline, `make:crud --check`, publishable configuration, Sirius UI integration, and a public documentation homepage with anonymous light/dark theme preferences. Phase 2 adds typed resource definitions, recursive model/enum discovery, SoftDeletes detection, naming defaults, and collision checks through library services. Phase 3 adds read-only schema inspection for SQLite, MySQL/MariaDB, and PostgreSQL, typed metadata, and opt-in real-engine tests. CI runs full `composer test` separately for SQLite, MySQL, MariaDB, and PostgreSQL; feature tests use the selected connection. Table suggestions now accept the selected model's Eloquent-resolved table, including custom table configuration. Phase 4 adds field suggestions, structured Create/Update validation, enum/select/password metadata, and canonical-value normalization. The wizard detects existing Diglactic breadcrumb files and previews their trails. The wizard writes reviewed scaffolds and manages web routes and breadcrumbs. Working CRUD demos follow in later phases. Documentation authentication and account screens have been removed. Pages under `/docs` use the Sirius UI documentation shell with a fixed desktop sidebar, centrally maintained breadcrumbs, centered content, a Back to top link, responsive On this page navigation, mobile slideover navigation, copyable code examples, and Livewire SPA-like internal navigation.
+## Try the package
+
+Start with the [quick start](QUICK_START.md) to generate a resource. The [troubleshooting guide](TROUBLESHOOTING.md) covers common setup and generation issues.
+
+Run `php artisan migrate` in the docs application, then visit `/demos/pages` or `/demos/dialogs`. Both layouts use the same synthetic book library within your anonymous browser session. Try changing a publication status, selecting a shelf, deleting a book, and restoring it with the **Is Trashed?** filter. **Reset demo library** restores the two samples for your session. The guest policy belongs to this demonstration. Generated applications use authenticated routes and a deny-by-default policy until you implement your own authorization.
 
 ## Documentation application development
 

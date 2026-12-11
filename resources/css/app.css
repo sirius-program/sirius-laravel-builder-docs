@@ -1071,6 +1071,37 @@ h3 {
     font-size: var(--docs-font-size-xs);
 }
 
+/* Guide tables */
+
+.builder-guide-table {
+    margin-block: 1rem;
+    overflow-x: auto;
+    border: 1px solid var(--sir-color-border);
+    border-radius: 0.5rem;
+}
+
+.builder-guide-table table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--docs-font-size-sm);
+    line-height: 1.5;
+}
+
+.builder-guide-table :is(th, td) {
+    padding: 0.625rem 0.875rem;
+    text-align: start;
+    vertical-align: top;
+}
+
+.builder-guide-table th {
+    background-color: color-mix(in oklch, var(--sir-color-border) 20%, var(--sir-color-surface));
+    font-weight: 600;
+}
+
+.builder-guide-table td {
+    border-top: 1px solid var(--sir-color-border);
+}
+
 /* Centered documentation container */
 
 .builder-docs-container {

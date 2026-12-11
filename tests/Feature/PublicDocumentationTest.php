@@ -13,10 +13,10 @@ test('documentation pages are public and render Sirius UI', function (string $pa
     ['/getting-started/architecture', 'Clear responsibilities in every layer.'],
 ]);
 
-test('the homepage distinguishes available checks from planned generation', function (): void {
+test('the homepage links to the quick start and both working demos', function (): void {
     $this->get('/')
         ->assertOk()
         ->assertSee('make:crud --check')
         ->assertSee('Generate Livewire scaffolds')
-        ->assertSee('Available');
+        ->assertSee(route('docs.guide', 'quick-start'))->assertSee(route('demo.pages.index'))->assertSee(route('demo.dialogs.index'));
 });
