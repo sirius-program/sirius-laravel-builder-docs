@@ -247,7 +247,7 @@ it('searches the generated index and opens the selected record', function (Layou
                 };
             }
             JS);
-        $page->click('dialog[open] button[wire\\:click]')->assertDontSee('Birch desk updated')->assertSee('1 item changed.')
+        $page->click('dialog[open] button[wire\\:click]')->assertDontSee('Birch desk updated')->assertSee('1 item deleted.')
             ->assertScript('window.bulkRenders', 1);
         $setTrash = static function (string $value) use ($page): void {
             $page->script("Livewire.find(document.querySelector('[data-sir-table]').getAttribute('wire:id')).\$set('filters.trash', " . json_encode($value) . ')');

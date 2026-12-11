@@ -8,7 +8,7 @@
 - Verify fresh generation followed by `composer install --no-dev` and a fresh PHP process. Cover listing, details, translations, validation, rich-text sanitization, and mutations. Apply this boundary to all remaining phases. Existing generated resources are outside the release scope.
 
 
-Status: Phases 0–12 implemented. Phase 13 covers generated Pest suites and complete acceptance fixtures.
+Status: Phases 0–13 implemented. Phase 14 covers documentation and working demonstrations.
 
 Decision date: November 20, 2026.
 
@@ -499,16 +499,16 @@ Acceptance: a saved configuration reproduces reviewed output without prompts, an
 
 ### Phase 13 — Generated Pest suites and complete acceptance fixtures
 
-- [ ] Generate host-app Pest feature tests for mandatory reads and each selected mutation.
-- [ ] Cover validation, authentication, policy denial, trusted record resolution, password handling, and SoftDeletes where applicable.
-- [ ] Reuse suitable existing factories and generate isolated fixture helpers otherwise; do not edit existing factories.
-- [ ] Emit explicit customization guidance for required relationships/domain rules that cannot be inferred; do not silently skip tests or claim full passability for arbitrary models.
-- [ ] Keep generated deny-by-default policy assertions honest: use explicit fixture permissions for positive behavior tests and separate denial coverage.
-- [ ] Offer optional host-app browser tests with dependency/setup checks; do not silently install a browser plugin in the consuming app.
-- [ ] Exercise the complete command-to-files-to-running-CRUD path in disposable applications for both layouts.
-- [ ] Cover representative operation subsets, nested namespaces, custom keys/connections, enum casts, remote selects, and soft deletes.
-- [ ] Run generated tests as code; supplement snapshots with syntax checks, boot checks, route checks, and persistence assertions.
-- [ ] Add/update generated-testing and fixture-customization documentation and READMEs; run both projects' `composer test` and complete package browser acceptance tests.
+- [x] Generate host-app Pest feature tests for mandatory reads and each selected mutation.
+- [x] Cover validation, authentication, policy denial, trusted record resolution, password handling, and SoftDeletes where applicable.
+- [x] Reuse suitable existing factories and generate isolated fixture helpers otherwise; do not edit existing factories.
+- [x] Emit explicit customization guidance for required relationships/domain rules that cannot be inferred; do not silently skip tests or claim full passability for arbitrary models.
+- [x] Keep generated deny-by-default policy assertions honest: use explicit fixture permissions for positive behavior tests and separate denial coverage.
+- [x] Offer optional host-app browser tests with dependency/setup checks; do not silently install a browser plugin in the consuming app.
+- [x] Exercise the complete command-to-files-to-running-CRUD path in disposable applications for both layouts.
+- [x] Cover representative operation subsets, nested namespaces, custom keys/connections, enum casts, remote selects, and soft deletes.
+- [x] Run generated tests as code; supplement snapshots with syntax checks, boot checks, route checks, and persistence assertions.
+- [x] Add/update generated-testing and fixture-customization documentation and READMEs; run both projects' `composer test` and complete package browser acceptance tests.
 
 Acceptance: generated suites execute successfully for supported reference fixtures, and unsupported application-specific fixture needs are clearly reported.
 
@@ -823,3 +823,11 @@ Planning-only verification belongs in a separate note below; it does not complet
 - Both Pages and Dialogs reproduced the generated files byte for byte. The 19 configuration tests covered dry runs, cancellation, repeated imports, malformed or incomplete decisions, changed schemas, missing production packages, exact overwrite approval, and omission of database defaults and row values.
 - On Windows, the PHP 8.3.35 SQLite package gate passed with 284 tests and 1,332 assertions. The native rich keyboard prompt test was skipped on Windows. The PHP 8.5.13 documentation gate passed with 29 tests and 36 assertions. Rector warned about the existing deprecated earlyReturn preset in the package.
 - See [saved configurations and CI](WIZARD.md#saved-configurations-and-ci).
+
+### Phase 13 — Generated Pest suites and complete acceptance fixtures (December 11, 2026)
+
+- The wizard generates independent Pest examples for reads, selected actions, Livewire forms, authorization, applicable validation, locked edit keys, and single and bulk mutations. Optional browser suites cover the selected layout. The review identifies browser setup and fixture customization needs.
+- Four disposable reference resources exercised both layouts, a write-operation subset, a nested namespace, a custom primary key and connection, a real factory, an enum cast, a remote select, a scaffold policy, password handling and soft deletes. Fresh Pest processes executed the generated source. The SQLite CI job now runs the generated feature suites.
+- On Windows, the PHP 8.3 Builder gate passed 284 tests with 1,350 assertions. The native rich keyboard prompt test was skipped. Generated feature suites passed 89 tests with 124 assertions. Generated Chromium suites passed 30 tests with 102 assertions using the docs browser runner. The production deployment fixture passed after removing development dependencies.
+- The docs gate passed 29 tests with 36 assertions. All 14 docs browser scenarios passed with 297 assertions after updating the bulk-delete assertion to the operation-specific success text. The docs asset build passed with warnings about optional font optimization and chunk size. Builder's Rector check reported the existing deprecated earlyReturn preset.
+- See [generated tests and fixture customization](GENERATED_TESTS.md).

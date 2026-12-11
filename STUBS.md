@@ -39,7 +39,7 @@ Use the exact placeholders below, including the surrounding **%{** and **}%**. E
 | boolean-badge.stub | namespace selects the configured Sirius Badge component for translated boolean values. |
 | table.stub | namespace and model identify the generated table and its Eloquent model. fields defines display columns, guard authorizes listing, query returns the scoped builder, members adds optional filters and action methods, actions_view identifies the row controls, and boolean_view renders boolean cells. |
 | view.stub | content is rendered Blade markup inside the root element. |
-| pest.stub | namespace is the test file’s PHP namespace. Add `namespace %{namespace}%;` after the strict types declaration when upgrading older published Pest stubs. description is a quoted PHP string and body contains Pest assertions. |
+| pest.stub | namespace and model identify the suite and Eloquent class. access configures the test actor and validation assertions. input and prepare build fixture data. tests contains the operation-specific Pest examples. Compare older published versions before regenerating. |
 | breadcrumb.stub | name is the quoted route name, parameters extend the callback after the trail argument (including a leading comma when present), and body defines the trail. This is a PHP fragment. |
 | field.stub | namespace and component select the Sirius Blade tag. id also supplies the stable wire key. binding is the Livewire property path. label is a PHP string expression and attributes contains the control-specific Blade attributes. |
 

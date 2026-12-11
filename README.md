@@ -7,6 +7,7 @@
 - [Browse generated lists, filter rows and apply bulk actions](LISTING.md)
 - [Call generated actions and customize Livewire validation, messages and policies](ACTIONS.md)
 - [Save CRUD configurations and replay them in CI](WIZARD.md#saved-configurations-and-ci)
+- [Run generated Pest suites and customize test fixtures](GENERATED_TESTS.md)
 - [Generate files, resolve conflicts, and recover](GENERATION.md)
 - [Publish and customize generation stubs](STUBS.md)
 - [CSS formatting rules](CSS_STYLE.md)
